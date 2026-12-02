@@ -1,11 +1,22 @@
 import type { Metadata } from 'next'
+// Bundle fonts with the app rather than fetching them from Google at build time.
+import '@fontsource-variable/playfair-display'
+import '@fontsource-variable/playfair-display/wght-italic.css'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/fraunces/wght-italic.css'
+import '@fontsource-variable/lora'
+import '@fontsource-variable/lora/wght-italic.css'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/space-grotesk'
 import './globals.css'
 import { ThemeProvider } from '@/components/ui/ThemeProvider'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { createPublicClient } from '@/lib/supabase/static'
 import { getFontPairing } from '@/lib/fontPairings'
-import { allFontVariables, FONT_PAIRING_VARS } from '@/lib/fonts'
+import { FONT_PAIRING_VARS } from '@/lib/fonts'
 import { safeJsonLd } from '@/lib/safeJsonLd'
 
 const BASE_URL = 'https://nicopixel.vercel.app'
@@ -117,7 +128,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html lang="en" suppressHydrationWarning className={allFontVariables}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: `:root { --font-heading: ${fontVars.heading} !important; --font-body: ${fontVars.body} !important; }` }} />
         {siteAssets.favicon_url ? (
