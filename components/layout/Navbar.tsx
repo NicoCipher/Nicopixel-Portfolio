@@ -177,7 +177,9 @@ export function Navbar({ settings }: { settings?: Record<string, string | null> 
         ref={drawerRef}
         className={`nav-drawer ${menuOpen ? 'nav-drawer-open' : ''}`}
         role="dialog"
-        aria-modal="true"
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
+        aria-modal={menuOpen || undefined}
         aria-label="Site navigation"
       >
         <div className="nav-drawer-links">
