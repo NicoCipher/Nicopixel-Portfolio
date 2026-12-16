@@ -88,6 +88,22 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ── FEATURED WORK ── */}
+      {projects && projects.length > 0 && (
+        <section className="featured-section">
+          <div className="featured-header scroll-reveal">
+            <div>
+              <p className="section-eyebrow">Selected Work</p>
+              <h2 className="section-title">Recent Projects</h2>
+            </div>
+            <Link href="/work" className="link-muted">View All →</Link>
+          </div>
+          <div style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
+            <FeaturedProjectsGallery projects={(projects as Project[]).slice(0, 5)} />
+          </div>
+        </section>
+      )}
+
       {/* ── SERVICES ── */}
       {services && services.length > 0 && (
         <section className="services-section">
@@ -108,22 +124,6 @@ export default async function HomePage() {
                 <span className="service-cta">Learn more <span className="service-arrow">→</span></span>
               </Link>
             ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── FEATURED WORK ── */}
-      {projects && projects.length > 0 && (
-        <section className="featured-section">
-          <div className="featured-header scroll-reveal">
-            <div>
-              <p className="section-eyebrow">Selected Work</p>
-              <h2 className="section-title">Recent Projects</h2>
-            </div>
-            <Link href="/work" className="link-muted">View All →</Link>
-          </div>
-          <div style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
-            <FeaturedProjectsGallery projects={(projects as Project[]).slice(0, 5)} />
           </div>
         </section>
       )}
