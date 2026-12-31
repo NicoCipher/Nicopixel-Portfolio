@@ -1,10 +1,7 @@
-'use client'
-import { useState } from 'react'
 export function Ticker() {
-  const [paused, setPaused] = useState(false)
   return (
     <div className="np-strip">
-      <div style={{ animationPlayState: paused ? 'paused' : 'running' }}>
+      <div>
         {[0, 1].map((i) => (
           <span key={i} aria-hidden={!!i}>
             {['Brand identity', 'Events design', 'Print collateral'].map(
@@ -23,12 +20,6 @@ export function Ticker() {
           </span>
         ))}
       </div>
-      <button
-        aria-label={paused ? 'Resume ticker' : 'Pause ticker'}
-        onClick={() => setPaused(!paused)}
-      >
-        {paused ? '▶' : 'Ⅱ'}
-      </button>
     </div>
   )
 }

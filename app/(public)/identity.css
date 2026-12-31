@@ -127,8 +127,5 @@
 .np-strip div,.np-strip span{display:flex;align-items:center;width:max-content}
 .np-strip div{animation:np-slide 26s linear infinite;font:400 max(52px,7vw)/1.12 NPDisplay;text-transform:uppercase}
 .np-strip svg{width:.6em;margin:0 .52em;color:#ffead7}
-.np-strip button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#200e19;color:white}
 @keyframes np-slide{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.np-strip div{animation:none;font-size:4vw}.np-strip button,.np-strip div>span+span{display:none}}
-
-.np-strip{padding-right:50px}.np-strip button{box-shadow:0 0 0 10px var(--np-orange)}
+@media(prefers-reduced-motion:reduce){.np-strip div{animation:none;font-size:4vw}.np-strip div>span+span{display:none}}

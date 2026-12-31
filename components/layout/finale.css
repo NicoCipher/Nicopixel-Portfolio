@@ -1,4 +1,7 @@
 .finale {
+  /* The footer takes over navigation once it reaches the dock. */
+  position: relative;
+  z-index: 101;
   --edge: 4vw;
   background: var(--np-orange);
   color: var(--np-plum);
@@ -168,5 +171,120 @@
   .finale-legal {
     flex-direction: column;
     padding: 20px 0 30px;
+  }
+}
+.finale-location,
+.finale-contact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.finale-location,
+.finale-directory small {
+  font:
+    400 clamp(11px, 1vw, 16px) NPMono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.finale-location {
+  margin-bottom: 2vw;
+}
+.finale-location i {
+  width: 9px;
+  height: 9px;
+  background: var(--np-orange);
+  box-shadow: 5px -5px 0 -1px currentColor;
+  margin-right: 5px;
+}
+.finale-contact {
+  gap: clamp(16px, 3vw, 56px);
+  flex-wrap: wrap;
+  color: var(--np-paper);
+}
+.light .finale-contact {
+  color: var(--np-plum);
+}
+.finale-contact a {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 4px;
+}
+.finale-contact a:hover {
+  color: var(--np-orange);
+}
+.finale-art svg {
+  shape-rendering: geometricPrecision;
+}
+.lagoon {
+  color: #301222;
+}
+.light .lagoon {
+  color: #642337;
+}
+.finale-directory {
+  padding-top: 2.8vw;
+  align-items: start;
+}
+.finale-directory nav,
+.finale-directory .finale-socials {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 9px 3vw;
+}
+.finale-directory small {
+  grid-column: 1/-1;
+  margin-bottom: 6px;
+}
+.finale-directory button {
+  border: 1px solid currentColor;
+  border-radius: 40px;
+  padding: 12px 20px;
+  font-size: 0.94em;
+  color: inherit;
+}
+.finale-directory button:hover {
+  color: var(--np-orange);
+  background: var(--np-plum);
+  text-decoration: none;
+}
+@media (max-width: 1040px) {
+  .finale-directory nav,
+  .finale-directory .finale-socials {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+@media (max-width: 720px) {
+  .finale-directory {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 24px 0 8px;
+  }
+  .finale-directory nav,
+  .finale-directory .finale-socials {
+    grid-template-columns: 1fr;
+    align-self: start;
+    gap: 10px;
+    font-size: 16px;
+  }
+  .finale-directory button {
+    grid-column: 1/-1;
+    justify-self: stretch;
+  }
+  .finale-location {
+    margin-bottom: 20px;
+  }
+  .finale-contact {
+    font-size: 13px;
+    gap: 10px 18px;
+  }
+  .finale-legal {
+    align-items: center;
+    gap: 12px;
+  }
+  .finale-art svg {
+    width: 132%;
+    left: -16%;
   }
 }

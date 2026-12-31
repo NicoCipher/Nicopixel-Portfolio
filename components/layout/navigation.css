@@ -172,6 +172,12 @@ body:has(.np-menu[open]) {
   .public-site {
     --dock: 82px;
   }
+  /* Keep the homepage dock out of flow from the first paint. */
+  .public-site:has(.studio) .np-dock {
+    position: fixed;
+    inset-inline: 0;
+    margin-bottom: 0;
+  }
   .np-dock nav {
     width: min(92%, 420px);
     gap: 12px;
@@ -189,4 +195,20 @@ body:has(.np-menu[open]) {
   .np-menu footer span {
     width: 100%;
   }
+}
+@media (max-width: 350px) {
+  .np-dock .np-hire {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .np-hire span {
+    display: none;
+  }
+}
+.np-nav-symbol {
+  display: block;
+  width: 34px;
+  aspect-ratio: 666/532;
+  background: var(--np-orange);
+  mask: url('/brand/logo-peach.svg') center/contain no-repeat;
 }

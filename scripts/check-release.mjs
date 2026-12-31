@@ -21,7 +21,10 @@ for (const path of pages) {
   )
   assert.match(html, /<h1\b/, path)
   assert.doesNotMatch(html, /\/proofs\/|desk-preview|Play reel/i, path)
-  if (path === '/') assert.match(html, /Pause ticker/)
+  if (path === '/') {
+    assert.match(html, /class="np-strip"/)
+    assert.doesNotMatch(html, /Pause ticker|Pause testimonials|voice-progress/)
+  }
   if (path === '/work') assert.match(html, /Filter projects/)
   for (const [, href] of html.matchAll(
     /href="(\/(?:work|blog)\/[a-z0-9-]+)"/gi,

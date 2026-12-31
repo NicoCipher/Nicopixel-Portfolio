@@ -26,6 +26,12 @@ export function Navbar({
   settings?: Record<string, string | null>
 }) {
   const path = usePathname()
+  // The original CMS asset embeds the retired crimson palette.
+  const customLogo =
+    settings?.logo_url &&
+    !settings.logo_url.includes('/logo_url-1781792820378.svg')
+      ? settings.logo_url
+      : null
   const menu = useRef<HTMLDialogElement>(null)
   const active = (href: string) =>
     path === href || path.startsWith(href + '/') ? 'page' : undefined
@@ -46,14 +52,23 @@ export function Navbar({
     <>
       <div className={'np-dock' + (over ? ' np-over' : '')}>
         <nav aria-label="Main">
-          <Link href="/" className="np-home" aria-current={active('/')}>
-            <Image
-              alt="Nicopixel"
-              src={settings?.logo_url || '/brand/logo-peach.svg'}
-              width={36}
-              height={30}
-              unoptimized
-            />
+          <Link
+            href="/"
+            className="np-home"
+            aria-label="Nicopixel home"
+            aria-current={active('/')}
+          >
+            {customLogo ? (
+              <Image
+                src={customLogo}
+                alt=""
+                width={36}
+                height={30}
+                unoptimized
+              />
+            ) : (
+              <span className="np-nav-symbol" aria-hidden="true" />
+            )}
           </Link>
           <div className="np-links">
             {primary.map(([href, title]) => (

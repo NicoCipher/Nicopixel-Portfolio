@@ -23,9 +23,6 @@
 .light .np-links {
   border-color: var(--border);
 }
-.light .np-dock .np-home img {
-  filter: brightness(0.22);
-}
 .light .public-site .np-dock :is(.np-hire, .theme-toggle, a:hover, button) {
   color: var(--rust) !important;
   border-color: var(--border) !important;

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { createPublicClient } from '@/lib/supabase/static'
 import Link from 'next/link'
 import { Portrait } from './Portrait'
@@ -15,19 +16,36 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   const supabase = createPublicClient()
-  const { data: about } = await supabase
-    .from('about_content')
-    .select('*')
-    .single()
-  const { data: settingsRows } = await supabase
-    .from('site_settings')
-    .select('key, value')
-  const { data: milestones } = await supabase
-    .from('career_milestones')
-    .select('*')
-    .eq('active', true)
-    .order('sort_year', { ascending: false })
-    .order('sort_order', { ascending: true })
+  const [
+    { data: about },
+    { data: settingsRows },
+    { data: milestones },
+    { data: example },
+  ] = await Promise.all([
+    supabase.from('about_content').select('*').single(),
+    supabase.from('site_settings').select('key, value'),
+    supabase
+      .from('career_milestones')
+      .select('*')
+      .eq('active', true)
+      .order('sort_year', { ascending: false })
+      .order('sort_order', { ascending: true }),
+    supabase
+      .from('projects')
+      .select('title,slug,cover_image,images')
+      .eq('slug', 'ephanie-couture-brand-identity')
+      .eq('published', true)
+      .maybeSingle(),
+  ])
+  const artwork = Array.from(
+    new Set<string>(
+      [
+        example?.cover_image,
+        example?.images?.[1],
+        ...(example?.images ?? []),
+      ].filter(Boolean),
+    ),
+  ).slice(0, 2)
   const settings: Record<string, string> = {}
   settingsRows?.forEach((r: { key: string; value: string | null }) => {
     settings[r.key] = r.value ?? ''
@@ -77,6 +95,16 @@ export default async function AboutPage() {
   const name = about?.headline?.trim() || 'Taiwo Olumide'
   const location = settings.contact_location || 'Lagos, Nigeria'
   const bio = about?.bio?.trim()
+  const useExample = example && artwork.length === 2
+  const story =
+    bio &&
+    !bio.startsWith(
+      'Lagos-based graphic designer crafting brand identities, event visuals, and print collateral',
+    )
+      ? bio
+      : useExample
+        ? 'I like to shrink a logo until I can see what survives. On the Ephanie Couture swing tag, the lettering gets tiny. The loop is still the first thing you notice.'
+        : 'I like to see how an idea holds up at different sizes. A mark that fills a shop window should feel just as distinctive on a small label.'
   return (
     <div className="taiwo">
       <section className="to-cover">
@@ -92,8 +120,9 @@ export default async function AboutPage() {
             {name}
           </h1>
           <p>
-            I’m the designer behind Nicopixel. I work in{' '}
-            {location.split(',')[0]}, across brand identity, events and print.
+            I’m a graphic designer based in {location.split(',')[0]}. I design
+            identities, event graphics and print, from the first sketch to the
+            final piece.
           </p>
         </div>
         <Portrait src={about?.profile_image || '/brand/taiwo.webp'} />
@@ -109,17 +138,36 @@ export default async function AboutPage() {
           ”
         </blockquote>
         <div>
-          <p>
-            {bio &&
-            !bio.startsWith(
-              'Lagos-based graphic designer crafting brand identities, event visuals, and print collateral',
-            )
-              ? bio
-              : 'I like to see how an idea holds up at different sizes. Take Ephanie Couture. Put the mark next to a portrait, then shrink it down to a swing tag. It still has to feel like the same label.'}
-          </p>
-          <Link href="/work">See my work ↗</Link>
+          <p>{story}</p>
+          <Link href={useExample ? '/work/' + example.slug : '/work'}>
+            {useExample ? 'Explore ' + example.title : 'See my work'} ↗
+          </Link>
         </div>
       </section>
+      {useExample && (
+        <div className="to-spread">
+          <Link
+            href={'/work/' + example.slug}
+            aria-label={'View ' + example.title}
+          >
+            {artwork.map((src, i) => (
+              <figure key={src}>
+                <div>
+                  <Image
+                    src={src}
+                    alt={example.title + ' identity detail ' + (i + 1)}
+                    fill
+                    sizes="(max-width:760px) 70vw, 50vw"
+                  />
+                </div>
+                <figcaption>
+                  0{i + 1} / {i === 0 ? example.title : 'Swing tag'}
+                </figcaption>
+              </figure>
+            ))}
+          </Link>
+        </div>
+      )}
       <section className="to-numbers">
         {stats.map((s) => (
           <div key={s.label}>
@@ -133,7 +181,7 @@ export default async function AboutPage() {
         ))}
       </section>
       {!!milestones?.length && (
-        <section className="to-list">
+        <section className="to-list to-path">
           <h2>My path</h2>
           <div>
             {milestones
@@ -157,7 +205,7 @@ export default async function AboutPage() {
           </div>
         </section>
       )}
-      <section className="to-list">
+      <section className="to-list to-practice">
         <h2>My practice</h2>
         <div>
           {disciplines.map((d) => (

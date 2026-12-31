@@ -508,13 +508,15 @@ export function mountStudio(root) {
     dy = (target.top + target.height / 2 - r.top - r.height / 2) / scale
     unit = star.clientWidth / 11 / scale
     offset = scale * (375 + Math.max(0, -dx))
-    const top = r.top + scrollY - 125 * scale,
+    // The transfer canvas is positioned inside the studio, not the document.
+    const origin = root.getBoundingClientRect()
+    const top = r.top - origin.top - 125 * scale,
       w = offset + 375 * scale,
       h = (375 + Math.max(375, dy + 125)) * scale
     ratio = Math.min(2, devicePixelRatio, 2200 / Math.max(w, h))
     layer.style.height = top + h + 'px'
     Object.assign(canvas.style, {
-      left: r.left + r.width / 2 - offset + 'px',
+      left: r.left - origin.left + r.width / 2 - offset + 'px',
       top: top + 'px',
       width: w + 'px',
       height: h + 'px',

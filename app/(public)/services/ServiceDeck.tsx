@@ -1,4 +1,5 @@
 'use client'
+import { useAutoAdvance } from '@/components/ui/useAutoAdvance'
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -56,6 +57,7 @@ export function ServiceDeck({
   priority: boolean
 }) {
   const [index, setIndex] = useState(0)
+  const deck = useAutoAdvance(plates.length, index, 5000, setIndex)
   if (!plates.length)
     return events ? (
       <Poster />
@@ -68,7 +70,7 @@ export function ServiceDeck({
   const change = (delta: number) =>
     setIndex((i) => (i + delta + plates.length) % plates.length)
   return (
-    <figure className="svc-figure" aria-label={name + ' examples'}>
+    <figure ref={deck} className="svc-figure" aria-label={name + ' examples'}>
       <div className="svc-stack">
         {Array.from({ length: Math.min(3, plates.length) }, (_, offset) => {
           const item = plates[(index + offset) % plates.length]
@@ -93,7 +95,7 @@ export function ServiceDeck({
         })}
       </div>
       <figcaption>
-        <Link href={'/work/' + current.slug} aria-live="polite">
+        <Link href={'/work/' + current.slug}>
           {current.title} ↗
         </Link>
         {plates.length > 1 && (
