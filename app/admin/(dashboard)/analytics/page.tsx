@@ -98,8 +98,8 @@ export default async function AnalyticsPage() {
     <div style={{ padding: '40px 48px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 40, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>Analytics</h1>
-          <p style={{ fontSize: 13, color: '#555' }}>Real-time data from your Supabase database.</p>
+          <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>Analytics</h1>
+          <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>Real-time data from your Supabase database.</p>
         </div>
         <ClearAnalyticsButton />
       </div>
@@ -113,19 +113,19 @@ export default async function AnalyticsPage() {
           { label: 'All time views', value: totalViews ?? 0 },
           { label: 'Unique visitors (30d)', value: uniqueVisitors, accent: true },
         ].map(s => (
-          <div key={s.label} style={{ background: '#0A0A0A', border: `1px solid ${s.accent ? '#C41E3A33' : '#1F1F1F'}`, padding: '20px 16px' }}>
-            <div style={{ fontFamily: 'Georgia, serif', fontSize: 30, fontWeight: 400, color: s.accent ? '#C41E3A' : '#FAFAF9', lineHeight: 1, marginBottom: 8 }}>
+          <div key={s.label} style={{ background: 'var(--desk-surface)', border: `1px solid ${s.accent ? 'var(--desk-soft)' : 'var(--desk-line)'}`, padding: '20px 16px' }}>
+            <div style={{ fontFamily: 'NPBody, sans-serif', fontSize: 30, fontWeight: 400, color: s.accent ? 'var(--desk-accent)' : 'var(--desk-ink)', lineHeight: 1, marginBottom: 8 }}>
               {s.value.toLocaleString()}
             </div>
-            <div style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#555' }}>{s.label}</div>
+            <div style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--desk-muted)' }}>{s.label}</div>
           </div>
         ))}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16, marginBottom: 16 }}>
         {/* Bar chart */}
-        <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 24 }}>
-          <h2 style={{ fontSize: 12, fontWeight: 600, color: '#FAFAF9', marginBottom: 24, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 24 }}>
+          <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--desk-ink)', marginBottom: 24, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Daily Views — Last 14 Days
           </h2>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 100 }}>
@@ -135,10 +135,10 @@ export default async function AnalyticsPage() {
                   width: '100%', borderRadius: '2px 2px 0 0',
                   height: `${Math.max((count / maxDay) * 100, count > 0 ? 4 : 0)}%`,
                   minHeight: count > 0 ? 3 : 0,
-                  background: count > 0 ? '#C41E3A' : '#1A1A1A',
+                  background: count > 0 ? 'var(--desk-action)' : 'var(--desk-raised)',
                   transition: 'height 0.3s',
                 }} />
-                <span style={{ fontSize: 8, color: '#444', writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)', lineHeight: 1 }}>
+                <span style={{ fontSize: 8, color: 'var(--desk-muted)', writingMode: 'vertical-rl', textOrientation: 'mixed', transform: 'rotate(180deg)', lineHeight: 1 }}>
                   {date.split(' ')[0]}
                 </span>
               </div>
@@ -147,14 +147,14 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Device breakdown */}
-        <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 24 }}>
-          <h2 style={{ fontSize: 12, fontWeight: 600, color: '#FAFAF9', marginBottom: 24, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 24 }}>
+          <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--desk-ink)', marginBottom: 24, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Devices (30d)
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {[
-              { key: 'desktop', label: 'Desktop', color: '#C41E3A' },
-              { key: 'mobile', label: 'Mobile', color: '#4CAF50' },
+              { key: 'desktop', label: 'Desktop', color: 'var(--desk-accent)' },
+              { key: 'mobile', label: 'Mobile', color: 'var(--desk-green)' },
               { key: 'tablet', label: 'Tablet', color: '#2196F3' },
             ].map(d => {
               const count = devices[d.key] || 0
@@ -162,10 +162,10 @@ export default async function AnalyticsPage() {
               return (
                 <div key={d.key}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, color: '#999' }}>{d.label}</span>
-                    <span style={{ fontSize: 12, color: '#FAFAF9', fontWeight: 600 }}>{pct}% <span style={{ color: '#444', fontWeight: 400 }}>({count})</span></span>
+                    <span style={{ fontSize: 12, color: 'var(--desk-muted)' }}>{d.label}</span>
+                    <span style={{ fontSize: 12, color: 'var(--desk-ink)', fontWeight: 600 }}>{pct}% <span style={{ color: 'var(--desk-muted)', fontWeight: 400 }}>({count})</span></span>
                   </div>
-                  <div style={{ height: 4, background: '#1F1F1F', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ height: 4, background: 'var(--desk-line)', borderRadius: 2, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${pct}%`, background: d.color, borderRadius: 2, transition: 'width 0.5s ease' }} />
                   </div>
                 </div>
@@ -177,23 +177,23 @@ export default async function AnalyticsPage() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
         {/* Top pages */}
-        <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 24 }}>
-          <h2 style={{ fontSize: 12, fontWeight: 600, color: '#FAFAF9', marginBottom: 20, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 24 }}>
+          <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--desk-ink)', marginBottom: 20, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Top Pages (30d)
           </h2>
           {topPages.length === 0
-            ? <p style={{ fontSize: 13, color: '#444', fontStyle: 'italic' }}>No data yet.</p>
+            ? <p style={{ fontSize: 13, color: 'var(--desk-muted)', fontStyle: 'italic' }}>No data yet.</p>
             : <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {topPages.map(([path, count], i) => {
                   const pct = Math.round((count / (topPages[0]?.[1] || 1)) * 100)
                   return (
-                    <div key={path} style={{ padding: '10px 0', borderBottom: i < topPages.length - 1 ? '1px solid #1A1A1A' : 'none' }}>
+                    <div key={path} style={{ padding: '10px 0', borderBottom: i < topPages.length - 1 ? '1px solid var(--desk-raised)' : 'none' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                        <span style={{ fontSize: 11, color: '#FAFAF9', fontFamily: 'monospace' }}>{path || '/'}</span>
-                        <span style={{ fontSize: 11, color: '#C41E3A', fontWeight: 600, flexShrink: 0, marginLeft: 8 }}>{count}</span>
+                        <span style={{ fontSize: 11, color: 'var(--desk-ink)', fontFamily: 'monospace' }}>{path || '/'}</span>
+                        <span style={{ fontSize: 11, color: 'var(--desk-accent)', fontWeight: 600, flexShrink: 0, marginLeft: 8 }}>{count}</span>
                       </div>
-                      <div style={{ height: 2, background: '#1F1F1F', borderRadius: 1, overflow: 'hidden' }}>
-                        <div style={{ height: '100%', width: `${pct}%`, background: '#C41E3A', borderRadius: 1 }} />
+                      <div style={{ height: 2, background: 'var(--desk-line)', borderRadius: 1, overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${pct}%`, background: 'var(--desk-action)', borderRadius: 1 }} />
                       </div>
                     </div>
                   )
@@ -203,17 +203,17 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Top referrers */}
-        <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 24 }}>
-          <h2 style={{ fontSize: 12, fontWeight: 600, color: '#FAFAF9', marginBottom: 20, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 24 }}>
+          <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--desk-ink)', marginBottom: 20, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Top Referrers (30d)
           </h2>
           {topReferrers.length === 0
-            ? <p style={{ fontSize: 13, color: '#444', fontStyle: 'italic' }}>No referrer data yet.</p>
+            ? <p style={{ fontSize: 13, color: 'var(--desk-muted)', fontStyle: 'italic' }}>No referrer data yet.</p>
             : <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {topReferrers.map(([domain, count], i) => (
-                  <div key={domain} style={{ padding: '12px 0', borderBottom: i < topReferrers.length - 1 ? '1px solid #1A1A1A' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 12, color: '#999' }}>{domain}</span>
-                    <span style={{ fontSize: 12, color: '#FAFAF9', fontWeight: 600 }}>{count}</span>
+                  <div key={domain} style={{ padding: '12px 0', borderBottom: i < topReferrers.length - 1 ? '1px solid var(--desk-raised)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, color: 'var(--desk-muted)' }}>{domain}</span>
+                    <span style={{ fontSize: 12, color: 'var(--desk-ink)', fontWeight: 600 }}>{count}</span>
                   </div>
                 ))}
               </div>
@@ -221,35 +221,35 @@ export default async function AnalyticsPage() {
         </div>
 
         {/* Conversions */}
-        <div style={{ background: '#0A0A0A', border: '1px solid #C41E3A33', padding: 24 }}>
-          <h2 style={{ fontSize: 12, fontWeight: 600, color: '#FAFAF9', marginBottom: 4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-soft)', padding: 24 }}>
+          <h2 style={{ fontSize: 12, fontWeight: 600, color: 'var(--desk-ink)', marginBottom: 4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Conversions (30d)
           </h2>
-          <p style={{ fontSize: 10, color: '#555', marginBottom: 20 }}>Form submissions + completed bookings</p>
-          <div style={{ fontFamily: 'Georgia, serif', fontSize: 30, fontWeight: 400, color: '#C41E3A', lineHeight: 1, marginBottom: 4 }}>
+          <p style={{ fontSize: 10, color: 'var(--desk-muted)', marginBottom: 20 }}>Form submissions + completed bookings</p>
+          <div style={{ fontFamily: 'NPBody, sans-serif', fontSize: 30, fontWeight: 400, color: 'var(--desk-accent)', lineHeight: 1, marginBottom: 4 }}>
             {totalConversions.toLocaleString()}
           </div>
-          <p style={{ fontSize: 10, color: '#555', marginBottom: 18 }}>
+          <p style={{ fontSize: 10, color: 'var(--desk-muted)', marginBottom: 18 }}>
             {monthViews ? `${((totalConversions / monthViews) * 100).toFixed(1)}% of ${monthViews.toLocaleString()} views` : 'No views yet'}
           </p>
           {Object.keys(conversionCounts).length === 0
-            ? <p style={{ fontSize: 13, color: '#444', fontStyle: 'italic' }}>No conversions yet.</p>
+            ? <p style={{ fontSize: 13, color: 'var(--desk-muted)', fontStyle: 'italic' }}>No conversions yet.</p>
             : <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {Object.entries(conversionCounts).sort(([,a],[,b]) => b - a).map(([name, count], i, arr) => (
-                  <div key={name} style={{ padding: '10px 0', borderBottom: i < arr.length - 1 ? '1px solid #1A1A1A' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: 12, color: '#999' }}>{name === 'contact_form_submitted' ? 'Contact form' : name === 'booking_completed' ? 'Booking completed' : name}</span>
-                    <span style={{ fontSize: 12, color: '#FAFAF9', fontWeight: 600 }}>{count}</span>
+                  <div key={name} style={{ padding: '10px 0', borderBottom: i < arr.length - 1 ? '1px solid var(--desk-raised)' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, color: 'var(--desk-muted)' }}>{name === 'contact_form_submitted' ? 'Contact form' : name === 'booking_completed' ? 'Booking completed' : name}</span>
+                    <span style={{ fontSize: 12, color: 'var(--desk-ink)', fontWeight: 600 }}>{count}</span>
                   </div>
                 ))}
               </div>
           }
           {Object.keys(clickCounts).length > 0 && (
-            <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px dashed #1F1F1F' }}>
-              <p style={{ fontSize: 9, color: '#555', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>CTA click-through (top of funnel)</p>
+            <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px dashed var(--desk-line)' }}>
+              <p style={{ fontSize: 9, color: 'var(--desk-muted)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>CTA click-through (top of funnel)</p>
               {Object.entries(clickCounts).sort(([,a],[,b]) => b - a).map(([name, count]) => (
                 <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' }}>
-                  <span style={{ fontSize: 11, color: '#777' }}>{name === 'nav_cta_clicked' ? 'Nav "Start a Project"' : name}</span>
-                  <span style={{ fontSize: 11, color: '#999' }}>{count}</span>
+                  <span style={{ fontSize: 11, color: 'var(--desk-muted)' }}>{name === 'nav_cta_clicked' ? 'Nav "Start a Project"' : name}</span>
+                  <span style={{ fontSize: 11, color: 'var(--desk-muted)' }}>{count}</span>
                 </div>
               ))}
             </div>

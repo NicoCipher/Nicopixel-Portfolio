@@ -1,0 +1,317 @@
+.post {
+  color: var(--np-paper);
+  font:
+    400 17px/1.5 NPBody,
+    sans-serif;
+  background:
+    url('/brand/sky.svg') center/900px auto,
+    radial-gradient(ellipse at 0 55%, #812913 0%, transparent 52%),
+    linear-gradient(var(--np-plum), #190e16);
+  padding: calc(var(--dock) + 3vw) 5vw 6vw;
+}
+.post-inner {
+  max-width: 1640px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 40fr 55fr;
+  gap: 5%;
+  align-items: center;
+}
+.post-info small {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    13px NPMono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.post-info small i {
+  width: 9px;
+  height: 9px;
+  background: var(--np-orange);
+}
+.public-site .post-info h1 {
+  font:
+    400 min(16vw, 286px)/0.94 NPDisplay,
+    sans-serif;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--np-peach);
+  margin: 2.4vw 0;
+}
+.post-info h1 span {
+  color: var(--np-orange);
+}
+.post-info p {
+  max-width: 31ch;
+  font-size: clamp(16px, 1.38vw, 22px);
+}
+.post-info a {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--np-peach);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.post-paper {
+  min-width: 0;
+  background: var(--np-paper);
+  color: var(--np-plum);
+  padding: clamp(24px, 3vw, 56px);
+  position: relative;
+  box-shadow: 0 18px 50px #0e05153d;
+  color-scheme: light;
+}
+.post-paper:before {
+  content: '';
+  background: repeating-linear-gradient(
+    120deg,
+    var(--np-orange) 0 18px,
+    transparent 18px 28px,
+    var(--np-plum) 28px 46px,
+    transparent 46px 56px
+  );
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+}
+.post-head,
+.post-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.post-head {
+  margin-bottom: 28px;
+}
+.post-choice {
+  gap: clamp(16px, 1.8vw, 32px);
+}
+.post-choice button {
+  cursor: pointer;
+  position: relative;
+  padding: 10px 0;
+  font: 550 clamp(16px, 1.35vw, 24px) NPBody;
+  color: #745e62;
+  letter-spacing: -0.035em;
+}
+.post-choice button[aria-pressed='true'] {
+  color: var(--np-plum);
+  box-shadow: inset 0 -3px var(--np-orange);
+}
+.post-stamp {
+  position: relative;
+  transform: rotate(9deg);
+  width: clamp(60px, 6.4vw, 100px);
+  transition: transform 0.35s;
+}
+.post-stamp svg {
+  display: block;
+  width: 100%;
+  border: 6px solid #361523;
+  background: #361523;
+  mask:
+    linear-gradient(black 0 0) center/calc(100% - 8px) calc(100% - 8px)
+      no-repeat,
+    radial-gradient(
+        circle at 4px 4px,
+        transparent 2.3px,
+        black 2.6px
+      ) -4px -4px/8px
+      8px round;
+}
+.post-stamp:after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  right: 55%;
+  width: 130%;
+  height: 36%;
+  background: repeating-linear-gradient(#29192699 0 1px, transparent 1px 6px);
+  transform: rotate(-16deg);
+  border-radius: 50%;
+}
+.post-paper:focus-within .post-stamp {
+  transform: rotate(-5deg);
+}
+.post form,
+.post .form-row,
+.post .form-group {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.post .form-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+}
+.post .form-group {
+  gap: 4px;
+  align-content: start;
+}
+.post .form-label,
+.post-book > p {
+  font:
+    400 12px/1.4 NPMono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+.post .form-input {
+  border-radius: 0;
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 0;
+  border: none;
+  border-bottom: 1px solid #8a7773;
+  font:
+    400 16px/1.4 NPBody,
+    sans-serif;
+  color: var(--np-plum);
+}
+.post .form-input:focus {
+  outline: none;
+  box-shadow: 0 2px #a33714;
+  border-color: #a33714;
+}
+.post .form-input::placeholder,
+.post select:invalid {
+  color: #735d59;
+  opacity: 1;
+}
+.post select option {
+  color: var(--np-plum);
+  background: var(--np-paper);
+}
+.post textarea {
+  resize: vertical;
+  min-height: 86px;
+}
+.post .form-submit {
+  background: var(--np-orange);
+  padding: 14px;
+  font: 600 17px NPBody;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.post .form-submit:hover {
+  background: var(--np-plum);
+  color: var(--np-peach);
+}
+.post .form-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.post [role='alert'] {
+  color: #962511 !important;
+}
+.post-book > a {
+  display: inline-block;
+  margin: 10px 0 24px;
+  color: #97290c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.post-sent {
+  padding: 5vw 0;
+}
+.post-sent h2 {
+  font: 400 4vw NPDisplay;
+  text-transform: uppercase;
+}
+@media (max-width: 980px) {
+  .post-inner {
+    grid-template-columns: 33fr 62fr;
+  }
+  .public-site .post-info h1 {
+    font-size: 13vw;
+  }
+  .post .form-row {
+    gap: 14px;
+  }
+  .post-info a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 800px) {
+  .post-inner {
+    display: block;
+  }
+  .post-info {
+    margin: 20px 0 34px;
+  }
+  .public-site .post-info h1 {
+    font-size: 18.5vw;
+    margin: 22px 0;
+  }
+  .post-info br {
+    display: none;
+  }
+  .post-info br + span {
+    margin: 0;
+  }
+  .post-info p {
+    max-width: 40ch;
+  }
+  .post-info a {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .post-sent h2 {
+    font-size: 10vw;
+  }
+}
+@media (max-width: 540px) {
+  .post .form-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .post-paper {
+    padding: 24px 18px;
+  }
+  .post-stamp {
+    width: 46px;
+  }
+  .post-stamp svg {
+    border-width: 4px;
+  }
+  .post-stamp:after {
+    width: 100%;
+  }
+  .post-choice {
+    gap: 14px;
+  }
+  .post-choice button {
+    font-size: 15px;
+  }
+  .post-head {
+    gap: 4px;
+  }
+}
+.post-invite {
+  display: none;
+}
+@media (max-width: 560px) {
+  .post-invite {
+    display: block;
+    font-size: 16px;
+    margin: 18px 0 12px;
+  }
+  .post-book > a {
+    display: block;
+    margin: 24px 0 0;
+    padding: 14px;
+    text-align: center;
+    background: var(--np-orange);
+    color: var(--np-plum);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}

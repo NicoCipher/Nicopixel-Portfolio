@@ -1,3 +1,4 @@
+import './exhibition.css'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { createSocialMetadata } from '@/lib/seo'

@@ -25,13 +25,13 @@ export function DeleteLogRowButton({ table, id }: { table: 'activity_log' | 'log
       disabled={deleting}
       aria-label="Delete entry"
       style={{
-        background: 'none', border: 'none', color: '#444',
+        background: 'none', border: 'none', color: 'var(--desk-muted)',
         fontSize: 14, cursor: 'pointer', padding: '0 4px',
         lineHeight: 1, fontFamily: 'inherit', flexShrink: 0,
         transition: 'color 0.15s',
       }}
-      onMouseEnter={e => (e.currentTarget.style.color = '#C41E3A')}
-      onMouseLeave={e => (e.currentTarget.style.color = '#444')}
+      onMouseEnter={e => (e.currentTarget.style.color = 'var(--desk-accent)')}
+      onMouseLeave={e => (e.currentTarget.style.color = 'var(--desk-muted)')}
     >
       {deleting ? '…' : '×'}
     </button>

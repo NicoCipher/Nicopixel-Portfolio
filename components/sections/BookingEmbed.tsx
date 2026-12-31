@@ -68,8 +68,8 @@ export function BookingEmbed() {
     window.Cal('ui', {
       theme,
       cssVarsPerTheme: {
-        light: { 'cal-brand': '#C41E3A' },
-        dark: { 'cal-brand': '#C41E3A' },
+        light: { 'cal-brand': '#a33714' },
+        dark: { 'cal-brand': '#ffb196' },
       },
       hideEventTypeDetails: false,
       layout: 'month_view',

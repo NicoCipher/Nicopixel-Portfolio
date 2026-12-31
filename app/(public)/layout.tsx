@@ -1,3 +1,5 @@
+import './identity.css'
+import './daylight.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { PageTracker } from '@/components/ui/PageTracker'
 import { Footer } from '@/components/layout/Footer'
@@ -12,7 +14,7 @@ export default async function PublicLayout({ children }: { children: React.React
   settingsRows?.forEach((r: { key: string; value: string | null }) => { settings[r.key] = r.value })
 
   return (
-    <div className="public-site">
+    <div className={settings.font_pairing ? 'public-site' : 'public-site studio-type'}>
       <a href="#main-content" className="skip-to-content">Skip to content</a>
       <Navbar settings={settings} />
       <PageTracker />

@@ -104,7 +104,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: Message[
 
       {filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '80px 0' }}>
-          <p style={{ fontFamily: 'Georgia, serif', fontSize: 20, fontStyle: 'italic', color: '#444' }}>
+          <p style={{ fontFamily: 'NPBody, sans-serif', fontSize: 20, fontStyle: 'italic', color: 'var(--desk-muted)' }}>
             {messages.length === 0 ? 'No messages yet.' : 'No messages match your search.'}
           </p>
         </div>
@@ -112,28 +112,28 @@ export function MessagesManager({ initialMessages }: { initialMessages: Message[
         <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           {filtered.map(m => (
             <div key={m.id} style={{
-              background: m.read ? '#0A0A0A' : '#0F0A0A',
-              border: `1px solid ${m.read ? '#1F1F1F' : '#2A1A1A'}`,
+              background: m.read ? 'var(--desk-surface)' : 'var(--desk-soft)',
+              border: `1px solid ${m.read ? 'var(--desk-line)' : 'var(--desk-soft)'}`,
               padding: '24px',
               marginBottom: 1,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  {!m.read && <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#C41E3A', flexShrink: 0 }} />}
+                  {!m.read && <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--desk-action)', flexShrink: 0 }} />}
                   <div>
-                    <span style={{ fontSize: 15, fontWeight: m.read ? 400 : 600, color: '#FAFAF9' }}>{m.name}</span>
-                    <a href={`mailto:${m.email}?subject=Re: ${m.subject || 'Your message to Nicopixel'}`} style={{ fontSize: 12, color: '#555', marginLeft: 10, textDecoration: 'none' }}>{m.email}</a>
+                    <span style={{ fontSize: 15, fontWeight: m.read ? 400 : 600, color: 'var(--desk-ink)' }}>{m.name}</span>
+                    <a href={`mailto:${m.email}?subject=Re: ${m.subject || 'Your message to Nicopixel'}`} style={{ fontSize: 12, color: 'var(--desk-muted)', marginLeft: 10, textDecoration: 'none' }}>{m.email}</a>
                   </div>
                   {m.email_sent === false && (
                     <span title="The email notification for this message failed to send - check your Resend setup" style={{
                       fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase',
-                      color: '#E0A030', border: '1px solid #5A4520', background: 'rgba(224,160,48,0.08)',
+                      color: 'var(--desk-warn)', border: '1px solid var(--desk-warning)', background: 'rgba(224,160,48,0.08)',
                       padding: '3px 8px', flexShrink: 0,
                     }}>⚠ Email not sent</span>
                   )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 11, color: '#444' }}>
+                  <span style={{ fontSize: 11, color: 'var(--desk-muted)' }}>
                     {new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                   <button onClick={() => toggleRead(m.id, m.read)} className="msg-action-btn">
@@ -145,7 +145,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: Message[
                 </div>
               </div>
               {m.subject && (
-                <p style={{ fontSize: 12, letterSpacing: '0.06em', color: '#666', marginBottom: 8 }}>{m.subject}</p>
+                <p style={{ fontSize: 12, letterSpacing: '0.06em', color: 'var(--desk-muted)', marginBottom: 8 }}>{m.subject}</p>
               )}
               {(m.project_type || m.budget_range || m.timeline || m.preferred_contact) && (
                 <dl className="message-qualification">
@@ -162,7 +162,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: Message[
                   ))}
                 </dl>
               )}
-              <p style={{ fontSize: 14, color: '#999', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{m.message}</p>
+              <p style={{ fontSize: 14, color: 'var(--desk-muted)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{m.message}</p>
             </div>
           ))}
         </div>
@@ -171,48 +171,48 @@ export function MessagesManager({ initialMessages }: { initialMessages: Message[
       <style>{`
         .msg-filter-pills { display: flex; gap: 6px; }
         .msg-pill {
-          padding: 8px 14px; background: none; border: 1px solid #2A2A2A;
-          color: #666; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+          padding: 8px 14px; background: none; border: 1px solid var(--desk-line);
+          color: var(--desk-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
           font-family: inherit; cursor: pointer; transition: border-color 0.2s, color 0.2s;
           display: flex; align-items: center; gap: 6px;
         }
-        .msg-pill:hover { border-color: #444; color: #999; }
-        .msg-pill-active { border-color: #C41E3A; color: #FAFAF9; background: rgba(196,30,58,0.08); }
-        .msg-pill-count { color: #555; }
-        .msg-pill-active .msg-pill-count { color: #C41E3A; }
+        .msg-pill:hover { border-color: var(--desk-muted); color: var(--desk-muted); }
+        .msg-pill-active { border-color: var(--desk-accent); color: var(--desk-ink); background: rgba(255,88,39,0.08); }
+        .msg-pill-count { color: var(--desk-muted); }
+        .msg-pill-active .msg-pill-count { color: var(--desk-accent); }
 
         .msg-search {
           flex: 1; min-width: 200px; max-width: 320px;
-          padding: 9px 14px; background: #0A0A0A; border: 1px solid #1F1F1F;
-          color: #FAFAF9; font-size: 13px; font-family: inherit; outline: none;
+          padding: 9px 14px; background: var(--desk-surface); border: 1px solid var(--desk-line);
+          color: var(--desk-ink); font-size: 13px; font-family: inherit; outline: none;
           transition: border-color 0.2s;
         }
-        .msg-search:focus { border-color: #C41E3A; }
-        .msg-search::placeholder { color: #444; }
+        .msg-search:focus { border-color: var(--desk-accent); }
+        .msg-search::placeholder { color: var(--desk-muted); }
 
         .msg-clear-btn {
           margin-left: auto;
-          padding: 9px 18px; background: transparent; border: 1px solid #333;
-          color: #888; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+          padding: 9px 18px; background: transparent; border: 1px solid var(--desk-line);
+          color: var(--desk-muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
           font-family: inherit; cursor: pointer; transition: border-color 0.2s, color 0.2s;
         }
-        .msg-clear-btn:hover { border-color: #C41E3A; color: #C41E3A; }
+        .msg-clear-btn:hover { border-color: var(--desk-accent); color: var(--desk-accent); }
 
         .msg-action-btn {
           font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
-          color: #555; background: none; border: 1px solid #333;
+          color: var(--desk-muted); background: none; border: 1px solid var(--desk-line);
           padding: 5px 10px; font-family: inherit; cursor: pointer;
           transition: color 0.2s, border-color 0.2s; white-space: nowrap;
         }
-        .msg-action-btn:hover { color: #999; border-color: #555; }
-        .msg-action-btn-danger:hover { color: #C41E3A; border-color: #C41E3A; }
+        .msg-action-btn:hover { color: var(--desk-muted); border-color: var(--desk-muted); }
+        .msg-action-btn-danger:hover { color: var(--desk-accent); border-color: var(--desk-accent); }
         .message-qualification {
           display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
-          margin: 16px 0; background: #1F1F1F; border: 1px solid #1F1F1F;
+          margin: 16px 0; background: var(--desk-line); border: 1px solid var(--desk-line);
         }
-        .message-qualification > div { background: #0A0A0A; padding: 12px 14px; }
-        .message-qualification dt { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #555; margin-bottom: 5px; }
-        .message-qualification dd { margin: 0; font-size: 12px; color: #D6D6D6; line-height: 1.4; }
+        .message-qualification > div { background: var(--desk-surface); padding: 12px 14px; }
+        .message-qualification dt { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--desk-muted); margin-bottom: 5px; }
+        .message-qualification dd { margin: 0; font-size: 12px; color: var(--desk-ink); line-height: 1.4; }
 
         @media(max-width: 640px) {
           .msg-search { max-width: none; width: 100%; }

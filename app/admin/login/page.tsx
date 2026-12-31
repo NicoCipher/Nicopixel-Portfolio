@@ -1,4 +1,5 @@
 'use client'
+import {ThemeToggle} from '@/components/ui/ThemeToggle'
 import { useState, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import { LoginTimeoutBanner } from '@/components/admin/SessionGuard'
@@ -49,25 +50,25 @@ function LoginForm() {
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#0A0A0A',
+      minHeight: '100vh', background: 'var(--desk-surface)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 24,
     }}>
-      <div style={{ width: '100%', maxWidth: 380 }}>
-        <LoginTimeoutBanner />
+      <div className="desk-login"><ThemeToggle/>
+        <Suspense fallback={null}><LoginTimeoutBanner /></Suspense>
 
         <div style={{ marginBottom: 40, textAlign: 'center' }}>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 8 }}>
+          <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 8 }}>
             Nicopixel
           </h1>
-          <p style={{ fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#555' }}>
+          <p style={{ fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--desk-muted)' }}>
             Admin Access
           </p>
         </div>
 
         {isLocked ? (
-          <div style={{ padding: 24, border: '1px solid #C41E3A', textAlign: 'center' }}>
-            <p style={{ color: '#C41E3A', fontSize: 14, lineHeight: 1.6 }}>
+          <div style={{ padding: 24, border: '1px solid var(--desk-accent)', textAlign: 'center' }}>
+            <p style={{ color: 'var(--desk-accent)', fontSize: 14, lineHeight: 1.6 }}>
               Account temporarily locked after 5 failed attempts.<br />
               Please wait 15 minutes before trying again.
             </p>
@@ -75,7 +76,7 @@ function LoginForm() {
         ) : (
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div>
-              <label style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 8 }}>
+              <label style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 8 }}>
                 Email
               </label>
               <input
@@ -83,13 +84,13 @@ function LoginForm() {
                 onChange={e => setEmail(e.target.value)}
                 required autoComplete="email"
                 placeholder="you@email.com"
-                style={{ width: '100%', padding: '12px 16px', background: '#111', border: '1px solid #1F1F1F', color: '#FAFAF9', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
-                onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-                onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+                style={{ width: '100%', padding: '12px 16px', background: 'var(--desk-bg)', border: '1px solid var(--desk-line)', color: 'var(--desk-ink)', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
+                onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+                onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
               />
             </div>
             <div>
-              <label style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 8 }}>
+              <label style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 8 }}>
                 Password
               </label>
               <input
@@ -97,17 +98,17 @@ function LoginForm() {
                 onChange={e => setPassword(e.target.value)}
                 required autoComplete="current-password"
                 placeholder="••••••••"
-                style={{ width: '100%', padding: '12px 16px', background: '#111', border: '1px solid #1F1F1F', color: '#FAFAF9', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
-                onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-                onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+                style={{ width: '100%', padding: '12px 16px', background: 'var(--desk-bg)', border: '1px solid var(--desk-line)', color: 'var(--desk-ink)', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
+                onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+                onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
               />
             </div>
 
             {error && (
-              <div style={{ padding: '10px 14px', background: '#1A0A0A', border: '1px solid #3A1A1A' }}>
-                <p style={{ fontSize: 13, color: '#C41E3A', margin: 0 }}>{error}</p>
+              <div style={{ padding: '10px 14px', background: 'var(--desk-soft)', border: '1px solid var(--desk-soft)' }}>
+                <p style={{ fontSize: 13, color: 'var(--desk-accent)', margin: 0 }}>{error}</p>
                 {attempts > 0 && attempts < 5 && (
-                  <p style={{ fontSize: 11, color: '#666', margin: '4px 0 0' }}>
+                  <p style={{ fontSize: 11, color: 'var(--desk-muted)', margin: '4px 0 0' }}>
                     {remaining} attempt{remaining !== 1 ? 's' : ''} remaining before lockout.
                   </p>
                 )}
@@ -115,7 +116,7 @@ function LoginForm() {
             )}
 
             <button type="submit" disabled={loading || isLocked} style={{
-              padding: 14, background: loading ? '#333' : '#C41E3A',
+              padding: 14, background: loading ? 'var(--desk-line)' : 'var(--desk-action)',
               color: 'white', border: 'none', fontSize: 12, fontWeight: 600,
               letterSpacing: '0.14em', textTransform: 'uppercase',
               fontFamily: 'inherit', marginTop: 8,
@@ -124,7 +125,7 @@ function LoginForm() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
 
-            <p style={{ fontSize: 11, color: '#444', textAlign: 'center', marginTop: 4 }}>
+            <p style={{ fontSize: 11, color: 'var(--desk-muted)', textAlign: 'center', marginTop: 4 }}>
               Session auto-expires after 30 minutes of inactivity.
             </p>
           </form>
@@ -136,8 +137,6 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+    <LoginForm />
   )
 }

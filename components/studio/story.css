@@ -1,0 +1,285 @@
+.np-why,
+.np-voices {
+  --edge: max(5vw, (100vw - 1520px)/2);
+  padding-inline: var(--edge);
+  scroll-margin-top: var(--dock);
+  font-family: NPBody, sans-serif;
+  overflow: hidden;
+}
+.np-why {
+  display: grid;
+  grid-template-columns: 48% 46%;
+  justify-content: space-between;
+  color: var(--np-plum);
+  background: linear-gradient(115deg, #ffac8a, #ffd2b8);
+}
+.np-why header {
+  position: relative;
+  padding-top: clamp(94px, 6vw, 112px);
+  padding-bottom: min(25vw, 430px);
+}
+.public-site .np-why h2,
+.public-site .np-voices h2,
+.voice-head span,
+.np-why li > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    400 clamp(12px, 1.08vw, 18px)/1.4 NPMono,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  margin: 0;
+}
+.np-why h2:before,
+.np-voices h2:before {
+  content: '';
+  width: 0.65em;
+  height: 0.65em;
+  background: currentColor;
+}
+.np-voices h2:before {
+  background: var(--np-orange);
+}
+.np-why header p {
+  font:
+    400 min(6.25vw, 106px)/1.02 NPDisplay,
+    sans-serif;
+  text-transform: uppercase;
+  margin: 2vw 0 0;
+  letter-spacing: -0.022em;
+  position: relative;
+  z-index: 1;
+}
+.np-why header em {
+  display: block;
+  font:
+    italic min(5.28vw, 90px)/1.06 'Times New Roman',
+    serif;
+  letter-spacing: -0.065em;
+  text-transform: none;
+  margin-top: 0.07em;
+}
+.sun-print {
+  width: 78%;
+  left: 6%;
+  position: absolute;
+  bottom: 0;
+  translate: 0 32%;
+  color: #72211c;
+}
+.np-why ol {
+  padding: clamp(76px, 4vw, 100px) 0 min(4vw, 76px);
+  list-style: none;
+  margin: 0;
+  align-self: center;
+}
+.np-why li {
+  display: flex;
+  gap: min(2vw, 36px);
+  padding: clamp(22px, 2.2vw, 42px) 0;
+}
+.np-why li + li {
+  border-top: 1px solid #1c0e1940;
+}
+.np-why li > span {
+  align-self: flex-start;
+  font-size: clamp(11px, 0.96vw, 16px);
+  padding-top: 0.32em;
+}
+.public-site .np-why h3 {
+  color: inherit;
+  font:
+    600 clamp(22px, 2.12vw, 38px)/1.1 NPBody,
+    sans-serif;
+  letter-spacing: -0.046em;
+  margin: 0;
+  text-wrap: balance;
+}
+.np-why li p {
+  margin: 10px 0 0;
+  line-height: 1.46;
+  font-size: clamp(15px, 1.2vw, 21px);
+  max-width: 45ch;
+  color: #492329;
+}
+.np-voices {
+  background:
+    radial-gradient(ellipse 66% 96% at 0 0, #65201b, transparent), #190e16;
+  padding-block: clamp(42px, 6vw, 108px);
+  color: var(--np-peach);
+}
+.voice-head,
+.voice-head > div,
+.voice-body figcaption {
+  display: flex;
+  align-items: center;
+}
+.voice-head {
+  justify-content: space-between;
+  border-bottom: 1px solid #ffb19650;
+  padding-bottom: clamp(20px, 2vw, 36px);
+}
+.voice-head > div {
+  gap: 8px;
+}
+.voice-head span {
+  margin-right: 1vw;
+  letter-spacing: 0;
+}
+.voice-head button {
+  width: clamp(44px, 4vw, 72px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffb19699;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font:
+    400 clamp(22px, 2.2vw, 38px)/1 NPBody,
+    sans-serif;
+  cursor: pointer;
+}
+.voice-head button:is(:hover, :focus-visible) {
+  background: var(--np-peach);
+  color: var(--np-plum);
+}
+.voice-body {
+  display: grid;
+  grid-template-columns: 14% 1fr;
+  gap: 5%;
+  padding-top: min(5vw, 88px);
+}
+.voice-body svg {
+  color: var(--np-orange);
+  width: 100%;
+  margin-top: 0.6vw;
+}
+.voice-body > div {
+  display: grid;
+}
+.voice-body figure {
+  grid-area: 1/1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.voice-body figure[aria-hidden='true'] {
+  visibility: hidden;
+}
+.voice-body blockquote {
+  margin: 0;
+  max-width: 27ch;
+  font:
+    450 clamp(34px, 4.1vw, 74px)/1.11 NPBody,
+    sans-serif;
+  color: var(--np-paper);
+  letter-spacing: -0.05em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.voice-body figcaption {
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: clamp(28px, 3.5vw, 70px);
+  font-size: clamp(17px, 1.5vw, 26px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.voice-body figcaption span {
+  font:
+    400 clamp(11px, 1vw, 16px) NPMono,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.voice-body figcaption span:before {
+  content: '/';
+  margin-right: 16px;
+  color: var(--np-orange);
+}
+@media (max-width: 760px) {
+  .np-why {
+    display: block;
+  }
+  .np-why header {
+    padding: 42px 0 0;
+    display: flow-root;
+    overflow: hidden;
+    clip-path: inset(0);
+  }
+  .np-why header p {
+    font-size: 12.6vw;
+    margin-top: 24px;
+  }
+  .np-why header em {
+    font-size: 10.6vw;
+  }
+  .sun-print {
+    position: static;
+    display: block;
+    width: 70%;
+    margin: 20px auto -22%;
+    translate: none;
+  }
+  .np-why ol {
+    position: relative;
+    padding: 6px 0 18px;
+    border-top: 1px solid #1c0e19;
+  }
+  .np-why li {
+    gap: 16px;
+  }
+  .voice-body {
+    display: block;
+    padding-top: 30px;
+  }
+  .voice-body svg {
+    width: 16%;
+    margin: 0 0 22px;
+  }
+  .voice-body blockquote {
+    font-size: clamp(27px, 7.4vw, 44px);
+  }
+  .voice-head span {
+    font-size: 11px;
+  }
+  .voice-head > div {
+    gap: 5px;
+  }
+  .public-site .np-voices h2 {
+    font-size: 11px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice-body figure[aria-hidden='false'] {
+    animation: voice-in 0.5s cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  @keyframes voice-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .sun-print {
+      animation: roll-print linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes roll-print {
+      from {
+        rotate: -36deg;
+      }
+      to {
+        rotate: 50deg;
+      }
+    }
+  }
+}

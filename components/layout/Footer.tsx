@@ -1,11 +1,17 @@
 'use client'
 import Link from 'next/link'
+import './finale.css'
 import { usePathname } from 'next/navigation'
 
-export function Footer({ settings }: { settings?: Record<string, string | null> }) {
+export function Footer({
+  settings,
+}: {
+  settings?: Record<string, string | null>
+}) {
   const year = new Date().getFullYear()
   const pathname = usePathname()
-  const hideCTA = pathname === '/contact'
+  const contact = pathname === '/contact'
+  const email = settings?.email || 'nicocipherr@gmail.com'
 
   const ALL_SOCIALS = [
     { key: 'behance', label: 'Behance' },
@@ -14,87 +20,101 @@ export function Footer({ settings }: { settings?: Record<string, string | null> 
     { key: 'linkedin', label: 'LinkedIn' },
     { key: 'twitter', label: 'Twitter / X' },
   ]
-  const socials = ALL_SOCIALS
-    .filter(s => {
-      const url = settings?.[s.key]
-      const enabled = settings?.[`${s.key}_enabled`]
-      // A saved URL with no explicit enabled flag yet defaults to shown
-      // (keeps existing configured links working after this update).
-      return !!url && enabled !== 'false'
-    })
-    .map(s => ({ label: s.label, href: settings?.[s.key] as string }))
+  const socials = ALL_SOCIALS.filter((s) => {
+    const url = settings?.[s.key]
+    const enabled = settings?.[`${s.key}_enabled`]
+    // A saved URL with no explicit enabled flag yet defaults to shown
+    // (keeps existing configured links working after this update).
+    return !!url && enabled !== 'false'
+  }).map((s) => ({ label: s.label, href: settings?.[s.key] as string }))
 
   return (
-    <footer>
-      {/* Footer CTA — hidden on contact page */}
-      {!hideCTA && (
-        <div className="footer-cta">
-          <div className="footer-cta-inner">
-            <h2 className="footer-cta-title">Ready to start?</h2>
-            <p className="footer-cta-sub">Brand identity · Events design · Print collateral</p>
-            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <Link href="/contact" className="footer-cta-btn-primary">Start a Project</Link>
-              <Link href="/work" className="footer-cta-btn-ghost">View Work →</Link>
-            </div>
-          </div>
+    <footer className="finale">
+      <div className="finale-sky">
+        <div className="finale-invite">
+          {contact ? (
+            <>
+              <h2>
+                <Link href="/work">
+                  See the work <span>↗</span>
+                </Link>
+              </h2>
+              <a href={'mailto:' + email}>{email}</a>
+            </>
+          ) : (
+            <>
+              <h2>
+                <Link href="/contact">
+                  Start a project <span>↗</span>
+                </Link>
+              </h2>
+              <Link href="/contact?mode=call">Book a free call ↗</Link>
+            </>
+          )}
         </div>
-      )}
-
-      {/* Bottom bar */}
-      <div className="footer-bar">
-        <Link href="/" style={{ fontFamily: 'var(--font-heading)', fontSize: 14, color: 'var(--fg-muted)', textDecoration: 'none' }}>
-          © <span suppressHydrationWarning>{year}</span> Nicopixel
-        </Link>
-        <div className="footer-bar-right">
-          <div className="footer-legal-links">
-            <Link href="/privacy-policy" className="footer-link" style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--fg-subtle)', textDecoration: 'none', transition: 'color 0.2s' }}>Privacy Policy</Link>
-            <Link href="/terms-of-service" className="footer-link" style={{ fontSize: 11, letterSpacing: '0.06em', color: 'var(--fg-subtle)', textDecoration: 'none', transition: 'color 0.2s' }}>Terms of Service</Link>
-          </div>
-          <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
-            {socials.map(s => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-                className="footer-social-link">
-                {s.label}
-              </a>
-            ))}
+        <div className="finale-art" aria-hidden="true">
+          <div className="finale-sun" />
+          <svg viewBox="0 0 200 36" preserveAspectRatio="none">
+            <path
+              fill="var(--np-orange)"
+              d="M0 26h14v2h8v-4h4v4h8v2h20v-2h8v2h10v2h56v-2h14v-4h4v2h10v-4h10v2h6v-4h4v4h12v-2h12v12H0Z"
+            />
+            <path
+              fill="var(--np-peach)"
+              d="M16 14h2v2h-2zM24 18h2v2h-2zM60 8h2v2h-2zM150 12h2v2h-2zM182 18h2v2h-2z"
+            />
+          </svg>
+        </div>
+      </div>
+      <div className="finale-base">
+        <div className="finale-row">
+          <nav aria-label="Footer">
+            <Link href="/work">Work</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/about">About</Link>
+            <Link href="/case-studies">Case studies</Link>
+            <Link href="/blog">Insights</Link>
+          </nav>
+          <button
+            type="button"
+            onClick={() => {
+              document
+                .querySelector<HTMLElement>('.np-home')
+                ?.focus({ preventScroll: true })
+              window.scrollTo({
+                top: 0,
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
+              })
+            }}
+          >
+            Back to top ↑
+          </button>
+        </div>
+        <Link href="/" className="finale-mark" aria-label="Nicopixel home" />
+        <div className="finale-row finale-legal">
+          <span suppressHydrationWarning>© {year} Nicopixel</span>
+          {socials.length > 0 && (
+            <div>
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {s.label} ↗
+                </a>
+              ))}
+            </div>
+          )}
+          <div>
+            <Link href="/privacy-policy">Privacy policy</Link>
+            <Link href="/terms-of-service">Terms of service</Link>
           </div>
         </div>
       </div>
-
-      <style>{`
-        .footer-bar-right { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-        .footer-legal-links { display: flex; gap: 16px; flex-wrap: wrap; }
-        .footer-cta { background: var(--bg-secondary); border-top: 1px solid var(--border); padding: 72px 48px; text-align: center; }
-        .footer-cta-inner { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-        .footer-cta-title { font-family: var(--font-heading); font-size: clamp(28px, 4vw, 52px); font-weight: 400; }
-        .footer-cta-sub { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-subtle); }
-        .footer-cta-btn-primary { display: inline-block; padding: 14px 32px; background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transition: background 0.2s; }
-        .footer-cta-btn-primary:hover { background: var(--accent); }
-        .footer-cta-btn-ghost { display: inline-block; padding: 14px 24px; border: 1px solid var(--border); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); text-decoration: none; transition: border-color 0.2s, color 0.2s; }
-        .footer-cta-btn-ghost:hover { border-color: var(--fg); color: var(--fg); }
-        .footer-bar { border-top: 1px solid var(--border); padding: 28px 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-        .footer-link:hover { color: var(--accent-text) !important; }
-        .footer-social-link {
-          position: relative;
-          font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-          color: var(--fg-muted); text-decoration: none;
-          padding-bottom: 2px;
-          transition: color 0.2s;
-        }
-        .footer-social-link::after {
-          content: '';
-          position: absolute; bottom: 0; left: 0;
-          width: 0; height: 1px;
-          background: var(--accent);
-          transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .footer-social-link:hover { color: var(--fg); }
-        .footer-social-link:hover::after { width: 100%; }
-        @media(max-width: 767px) {
-          .footer-cta { padding: 52px 20px; }
-          .footer-bar { padding: 24px 20px; flex-direction: column; align-items: flex-start; }
-        }
-      `}</style>
     </footer>
   )
 }

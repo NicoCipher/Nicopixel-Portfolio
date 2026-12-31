@@ -1,4 +1,5 @@
 'use client'
+import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -17,9 +18,9 @@ function SortableRow({ project }: { project: Project }) {
       display: 'grid',
       gridTemplateColumns: '32px 1fr 120px 80px 80px 100px',
       padding: '14px 20px',
-      borderBottom: '1px solid #1A1A1A',
+      borderBottom: '1px solid var(--desk-raised)',
       alignItems: 'center',
-      background: isDragging ? '#1A1A1A' : '#0A0A0A',
+      background: isDragging ? 'var(--desk-raised)' : 'var(--desk-surface)',
       opacity: isDragging ? 0.8 : 1,
       transform: CSS.Transform.toString(transform),
       transition,
@@ -35,23 +36,23 @@ function SortableRow({ project }: { project: Project }) {
         onMouseLeave={e => (e.currentTarget.style.opacity = '0.3')}
       >
         {[0,1,2].map(i => (
-          <div key={i} style={{ width: 14, height: 1.5, background: '#FAFAF9', borderRadius: 1 }} />
+          <div key={i} style={{ width: 14, height: 1.5, background: 'var(--desk-ink)', borderRadius: 1 }} />
         ))}
       </div>
 
       <Link href={`/admin/projects/${project.id}`} style={{ textDecoration: 'none' }}>
-        <span style={{ fontSize: 14, color: '#FAFAF9' }}>{project.title}</span>
+        <span style={{ fontSize: 14, color: 'var(--desk-ink)' }}>{project.title}</span>
       </Link>
-      <span style={{ fontSize: 11, color: '#666', textTransform: 'capitalize' }}>{project.category}</span>
-      <span style={{ fontSize: 11, color: project.featured ? '#C41E3A' : '#444' }}>{project.featured ? '★ Yes' : '—'}</span>
+      <span style={{ fontSize: 11, color: 'var(--desk-muted)', textTransform: 'capitalize' }}>{project.category}</span>
+      <span style={{ fontSize: 11, color: project.featured ? 'var(--desk-accent)' : 'var(--desk-muted)' }}>{project.featured ? '★ Yes' : '—'}</span>
       <span style={{
         fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
-        color: project.published ? '#4CAF50' : '#666',
-        padding: '3px 8px', border: `1px solid ${project.published ? '#4CAF50' : '#333'}`,
+        color: project.published ? 'var(--desk-green)' : 'var(--desk-muted)',
+        padding: '3px 8px', border: `1px solid ${project.published ? 'var(--desk-green)' : 'var(--desk-line)'}`,
         display: 'inline-block',
       }}>{project.published ? 'Live' : 'Draft'}</span>
       <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-        <Link href={`/admin/projects/${project.id}`} style={{ fontSize: 11, color: '#555', textDecoration: 'none' }}>Edit</Link>
+        <Link href={`/admin/projects/${project.id}`} style={{ fontSize: 11, color: 'var(--desk-muted)', textDecoration: 'none' }}>Edit</Link>
         <DeleteProjectButton id={project.id} />
       </div>
     </div>
@@ -62,8 +63,8 @@ function SortableCard({ project }: { project: Project }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: project.id })
   return (
     <div ref={setNodeRef} style={{
-      background: isDragging ? '#1A1A1A' : '#0A0A0A',
-      border: '1px solid #1F1F1F',
+      background: isDragging ? 'var(--desk-raised)' : 'var(--desk-surface)',
+      border: '1px solid var(--desk-line)',
       padding: 16,
       transform: CSS.Transform.toString(transform),
       transition, opacity: isDragging ? 0.8 : 1,
@@ -71,21 +72,21 @@ function SortableCard({ project }: { project: Project }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div {...attributes} {...listeners} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '4px 4px', cursor: 'grab', opacity: 0.4 }}>
-            {[0,1,2].map(i => <div key={i} style={{ width: 12, height: 1.5, background: '#FAFAF9', borderRadius: 1 }} />)}
+            {[0,1,2].map(i => <div key={i} style={{ width: 12, height: 1.5, background: 'var(--desk-ink)', borderRadius: 1 }} />)}
           </div>
           <div>
-            <span style={{ fontSize: 14, color: '#FAFAF9', fontWeight: 500, display: 'block' }}>{project.title}</span>
-            <span style={{ fontSize: 11, color: '#666', textTransform: 'capitalize' }}>{project.category}</span>
+            <span style={{ fontSize: 14, color: 'var(--desk-ink)', fontWeight: 500, display: 'block' }}>{project.title}</span>
+            <span style={{ fontSize: 11, color: 'var(--desk-muted)', textTransform: 'capitalize' }}>{project.category}</span>
           </div>
         </div>
         <span style={{
           fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase',
-          color: project.published ? '#4CAF50' : '#666',
-          padding: '3px 8px', border: `1px solid ${project.published ? '#4CAF50' : '#333'}`,
+          color: project.published ? 'var(--desk-green)' : 'var(--desk-muted)',
+          padding: '3px 8px', border: `1px solid ${project.published ? 'var(--desk-green)' : 'var(--desk-line)'}`,
         }}>{project.published ? 'Live' : 'Draft'}</span>
       </div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <Link href={`/admin/projects/${project.id}`} style={{ padding: '6px 16px', background: '#1A1A1A', color: '#999', fontSize: 11, textDecoration: 'none', border: '1px solid #2A2A2A' }}>Edit</Link>
+        <Link href={`/admin/projects/${project.id}`} style={{ padding: '6px 16px', background: 'var(--desk-raised)', color: 'var(--desk-muted)', fontSize: 11, textDecoration: 'none', border: '1px solid var(--desk-line)' }}>Edit</Link>
         <DeleteProjectButton id={project.id} />
       </div>
     </div>
@@ -107,7 +108,7 @@ export function DraggableProjects({ initialProjects }: { initialProjects: Projec
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event
-    if (!over || active.id === over.id) return
+    if (saving || !over || active.id === over.id) return
 
     const oldIndex = projects.findIndex(p => p.id === active.id)
     const newIndex = projects.findIndex(p => p.id === over.id)
@@ -117,13 +118,19 @@ export function DraggableProjects({ initialProjects }: { initialProjects: Projec
     setSaving(true)
 
     const supabase = createClient()
-    await Promise.all(
+    const results=await Promise.all(
       reordered.map((p, i) =>
         supabase.from('projects').update({ sort_order: i + 1 }).eq('id', p.id)
       )
     )
 
+    await refreshPublication()
     setSaving(false)
+    if(results.some(result=>result.error)){
+      setSaved(false)
+      alert('Could not save the entire order. Refresh to check it.')
+      return
+    }
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
@@ -131,11 +138,11 @@ export function DraggableProjects({ initialProjects }: { initialProjects: Projec
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <p style={{ fontSize: 11, color: '#555', letterSpacing: '0.08em' }}>
-          Drag <span style={{ color: '#FAFAF9' }}>≡</span> to reorder
+        <p style={{ fontSize: 11, color: 'var(--desk-muted)', letterSpacing: '0.08em' }}>
+          Drag <span style={{ color: 'var(--desk-ink)' }}>≡</span> to reorder
         </p>
-        {saving && <span style={{ fontSize: 11, color: '#999' }}>Saving order...</span>}
-        {saved && <span style={{ fontSize: 11, color: '#4CAF50' }}>✓ Order saved</span>}
+        {saving && <span style={{ fontSize: 11, color: 'var(--desk-muted)' }}>Saving order...</span>}
+        {saved && <span style={{ fontSize: 11, color: 'var(--desk-green)' }}>✓ Order saved</span>}
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -144,25 +151,25 @@ export function DraggableProjects({ initialProjects }: { initialProjects: Projec
           <div className="drag-table">
             <div style={{
               display: 'grid', gridTemplateColumns: '32px 1fr 120px 80px 80px 100px',
-              padding: '12px 20px', background: '#060606', borderBottom: '1px solid #1F1F1F',
+              padding: '12px 20px', background: 'var(--desk-surface)', borderBottom: '1px solid var(--desk-line)',
             }}>
               {['', 'Title', 'Category', 'Featured', 'Status', ''].map((h, i) => (
-                <span key={i} style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#444' }}>{h}</span>
+                <span key={i} style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--desk-muted)' }}>{h}</span>
               ))}
             </div>
             {projects.map(p => <SortableRow key={p.id} project={p} />)}
           </div>
 
           {/* Mobile cards */}
-          <div className="drag-cards" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="drag-cards" style={{ flexDirection: 'column', gap: 8 }}>
             {projects.map(p => <SortableCard key={p.id} project={p} />)}
           </div>
         </SortableContext>
       </DndContext>
 
       <style>{`
-        .drag-table { border: 1px solid #1F1F1F; }
-        .drag-cards { display: none; }
+        .drag-table { border: 1px solid var(--desk-line); }
+        .drag-cards { display: none !important; }
         @media(max-width: 900px) {
           .drag-table { display: none; }
           .drag-cards { display: flex !important; }

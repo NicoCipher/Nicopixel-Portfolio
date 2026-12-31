@@ -1,0 +1,137 @@
+.public-site .np-dock .theme-toggle {
+  color: #ffe4d8 !important;
+  border-color: #ffdfc940 !important;
+}
+.light .public-site:has(.studio) {
+  --bg: #fff4e7;
+  --fg: #281321;
+  --fg-muted: #64434a;
+  --border: #40132940;
+}
+.light .public-site {
+  --day: #fff4e7;
+  --dawn:
+    radial-gradient(ellipse at 80% 0%, #ffd2ac, transparent 55%), var(--day);
+  --rust: #ac360e;
+}
+.light .np-dock nav {
+  background: #fff8efed;
+  color: var(--np-plum);
+  border-color: #54231c30;
+}
+.light .np-links {
+  border-color: var(--border);
+}
+.light .np-dock .np-home img {
+  filter: brightness(0.22);
+}
+.light .public-site .np-dock :is(.np-hire, .theme-toggle, a:hover, button) {
+  color: var(--rust) !important;
+  border-color: var(--border) !important;
+}
+.light .studio {
+  --paper: #31131f;
+  --pink: #7c271e;
+  --ink: #fff4e7;
+}
+.light .studio header {
+  background: linear-gradient(#fff1df, #ffc698);
+}
+.light .studio header:before {
+  opacity: 0.32;
+}
+.light .studio .copy h1 {
+  background-image: linear-gradient(120deg, #30101f 35%, #a73517 70%, #32101d);
+}
+.light .studio .twilight {
+  background: linear-gradient(#ffe0bf, #ff9353);
+}
+.light .studio .midnight {
+  background: linear-gradient(#ffdfc6, #ffbc89);
+}
+.light .studio #work,
+.light .studio .nightwork {
+  --peach: #381427;
+  background: linear-gradient(#ffbc89, var(--day) 45%);
+}
+.light .studio .trace {
+  color: #662334;
+  --hot: #982e15;
+}
+.light
+  .public-site
+  :is(
+    .np-practice,
+    .np-voices,
+    .to-cover,
+    .post,
+    .journal,
+    .studies,
+    .exhibit,
+    .finale-sky
+  ) {
+  background: var(--dawn);
+  color: var(--np-plum);
+  --hair: #7035214d;
+  --base: var(--day);
+}
+.light
+  .public-site
+  :is(
+    .to-name h1,
+    .post-info h1,
+    .post-info a,
+    .np-offer p,
+    .voice-body blockquote,
+    .finale-invite > a,
+    .ink-story p,
+    .ink-empty p,
+    .ink-meta time,
+    .entry-head p,
+    .hang-tools button
+  ) {
+  color: #512439;
+}
+.light
+  .public-site
+  :is(
+    .hang-tools button[aria-pressed='true'],
+    .hang-tools sup,
+    .hang-caption small:first-child,
+    .hang-caption:hover h2,
+    .hang-foot a:hover,
+    .hang-foot button:hover,
+    .np-discipline:hover h3,
+    .np-offer small,
+    .studies header nav a:hover
+  ) {
+  color: var(--rust);
+}
+.light .public-site .finale-sky {
+  background:
+    radial-gradient(ellipse at 50% 110%, #ff7927, transparent 70%), var(--day);
+}
+.light [data-edition='studio'] {
+  --ground: #fff2e3;
+  --ink: #361528;
+  --tone: #ab3917;
+}
+.light [data-edition='couture'] {
+  --ground: #f7e5cb;
+  --ink: #24150f;
+  --tone: #83431d;
+}
+.light [data-edition='record'] {
+  --ground: #d9ffe8;
+  --ink: #091311;
+  --tone: #146844;
+}
+@media (max-width: 390px) {
+  .np-dock nav {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .np-dock .np-home img {
+    max-width: 40px;
+  }
+}

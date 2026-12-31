@@ -1,0 +1,134 @@
+@font-face {
+  font-display: swap;
+  font-family: NPDisplay;
+  src: url(/brand/anton.woff2);
+}
+@font-face {
+  font-display: swap;
+  font-family: NPBody;
+  src: url(/brand/geist.woff2);
+  font-weight: 100 900;
+}
+@font-face {
+  font-display: swap;
+  font-family: NPMono;
+  src: url(/brand/dm-mono.woff2);
+}
+
+.public-site {
+  --np-orange: #ff5827;
+  --np-peach: #ffb196;
+  --np-midnight: #0d132c;
+  --np-plum: #1c0e19;
+  --np-paper: #f5efe4;
+  --bg: var(--np-paper);
+  --bg-secondary: #efe5db;
+  --fg: var(--np-plum);
+  --fg-muted: #634d55;
+  --fg-subtle: #705760;
+  --border: #1c0e192c;
+  --accent: #ab3511;
+  --accent-hover: #862607;
+  --accent-text: #a33714;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+}
+.public-site.studio-type {
+  --font-heading: NPDisplay, sans-serif;
+  --font-body: NPBody, sans-serif;
+}
+.public-site.studio-type h1 {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.dark .public-site:not(:has(.studio)) {
+  --bg: var(--np-plum);
+  --bg-secondary: #291925;
+  --fg: var(--np-paper);
+  --fg-muted: #d1bac4;
+  --fg-subtle: #cbb8bc;
+  --border: #ffb19635;
+  --accent: #bc401b;
+  --accent-hover: #9f310e;
+  --accent-text: var(--np-peach);
+}
+.public-site .nav-cta,
+.public-site .nav-drawer-cta {
+  background: var(--np-plum);
+  color: var(--np-peach);
+  border-radius: 10px;
+}
+.dark .public-site .nav-cta,
+.dark .public-site .nav-drawer-cta {
+  background: var(--np-peach);
+  color: var(--np-plum);
+}
+.public-site .nav-cta:hover,
+.public-site .nav-drawer-cta:hover {
+  background: var(--np-orange);
+  color: var(--np-plum);
+}
+.public-site .nav-link::after {
+  left: calc(50% - 3px);
+  bottom: -6px;
+  width: 6px;
+  height: 6px;
+  transform: scale(0);
+  background: var(--np-orange);
+  transition: transform 0.2s;
+}
+.public-site .nav-link:is(:hover, :focus-visible, .nav-link-active)::after {
+  width: 6px;
+  transform: scale(1);
+}
+.public-site .footer-cta-btn-primary:hover {
+  background: var(--np-orange);
+  color: var(--np-plum);
+}
+.public-site .footer-legal-links {
+  align-items: center;
+  font:
+    12px NPBody,
+    sans-serif;
+}
+.public-site .footer-link:hover {
+  color: var(--accent-text);
+}
+.public-site .np-signature {
+  width: 102px;
+  aspect-ratio: 419/102;
+  background: currentColor;
+  mask: url('/brand/nicopixel.svg') center / contain no-repeat;
+}
+.public-site .np-copyright {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    12px NPMono,
+    monospace;
+  color: var(--fg-muted);
+}
+.public-site .np-copyright .np-signature {
+  width: 88px;
+  color: var(--fg);
+}
+.dark .public-site .np-signature,
+.public-site:has(.studio) .np-signature {
+  color: var(--np-peach);
+}
+.public-site ::selection {
+  color: var(--np-plum);
+  background: var(--np-peach);
+}
+.np-strip{overflow:hidden;position:relative;background:var(--np-orange);color:#200e19;padding:1.7vw 0}
+.np-strip div,.np-strip span{display:flex;align-items:center;width:max-content}
+.np-strip div{animation:np-slide 26s linear infinite;font:400 max(52px,7vw)/1.12 NPDisplay;text-transform:uppercase}
+.np-strip svg{width:.6em;margin:0 .52em;color:#ffead7}
+.np-strip button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#200e19;color:white}
+@keyframes np-slide{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.np-strip div{animation:none;font-size:4vw}.np-strip button,.np-strip div>span+span{display:none}}
+
+.np-strip{padding-right:50px}.np-strip button{box-shadow:0 0 0 10px var(--np-orange)}

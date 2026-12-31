@@ -12,8 +12,8 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
   return (
     <div style={{ padding: '40px 48px' }}>
       <div style={{ marginBottom: 36 }}>
-        <Link href="/admin/projects" style={{ fontSize: 12, color: '#555', textDecoration: 'none', display: 'inline-block', marginBottom: 16 }}>← Back</Link>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9' }}>Edit Project</h1>
+        <Link href="/admin/projects" style={{ fontSize: 12, color: 'var(--desk-muted)', textDecoration: 'none', display: 'inline-block', marginBottom: 16 }}>← Back</Link>
+        <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)' }}>Edit Project</h1>
       </div>
       <ProjectForm project={project} />
       <style>{`@media(max-width:900px){ div[style*="padding: 40px 48px"] { padding: 24px !important; } }`}</style>

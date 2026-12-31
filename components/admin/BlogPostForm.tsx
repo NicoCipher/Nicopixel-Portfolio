@@ -1,4 +1,7 @@
 'use client'
+import {EditorialPreview} from './EditorialPreview'
+import {Visibility} from './Publication'
+import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -20,13 +23,13 @@ type BlogPost = {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '11px 14px',
-  background: '#0A0A0A', border: '1px solid #1F1F1F',
-  color: '#FAFAF9', fontSize: 13, outline: 'none',
+  background: 'var(--desk-surface)', border: '1px solid var(--desk-line)',
+  color: 'var(--desk-ink)', fontSize: 13, outline: 'none',
   fontFamily: 'inherit', transition: 'border-color 0.2s',
 }
-const focus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = '#C41E3A')
-const blur  = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = '#1F1F1F')
-const label: React.CSSProperties = { fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 7 }
+const focus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = 'var(--desk-accent)')
+const blur  = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = 'var(--desk-line)')
+const label: React.CSSProperties = { fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 7 }
 const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', marginBottom: 20 }
 
 const CATEGORIES = ['branding', 'design', 'events', 'print', 'business']
@@ -104,25 +107,27 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
       return
     }
 
+    await refreshPublication()
     router.push('/admin/blog')
     router.refresh()
   }
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 760 }}>
+      <EditorialPreview draft={form} cover={coverImage} />
       <div style={field}>
         <label style={label}>Title</label>
         <input style={inputStyle} value={form.title} onChange={e => handleTitleChange(e.target.value)} onFocus={focus} onBlur={blur} required />
       </div>
 
       <div style={field}>
-        <label style={label}>Slug <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(used in URL: /blog/...)</span></label>
+        <label style={label}>Slug <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(used in URL: /blog/...)</span></label>
         <input style={inputStyle} value={form.slug} onChange={e => { setSlugTouched(true); setForm(f => ({ ...f, slug: slugify(e.target.value) })) }} onFocus={focus} onBlur={blur} required />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 160px', gap: 16, marginBottom: 4 }}>
         <div style={field}>
-          <label style={label}>Excerpt <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(shown in listing)</span></label>
+          <label style={label}>Excerpt <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(shown in listing)</span></label>
           <textarea style={{ ...inputStyle, resize: 'vertical' }} rows={2} value={form.excerpt} onChange={e => setForm(f => ({ ...f, excerpt: e.target.value }))} onFocus={focus} onBlur={blur} />
         </div>
         <div style={field}>
@@ -136,29 +141,29 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
       {/* Cover image */}
       <div style={field}>
         <label style={label}>Cover Image</label>
-        <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 16, display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 16, display: 'flex', alignItems: 'center', gap: 16 }}>
           {coverImage ? (
             <div style={{ position: 'relative', width: 100, height: 70, flexShrink: 0 }}>
               <Image src={coverImage} alt="Cover" fill style={{ objectFit: 'cover' }} />
             </div>
           ) : (
-            <div style={{ width: 100, height: 70, background: '#1A1A1A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <span style={{ fontSize: 10, color: '#444' }}>No image</span>
+            <div style={{ width: 100, height: 70, background: 'var(--desk-raised)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <span style={{ fontSize: 10, color: 'var(--desk-muted)' }}>No image</span>
             </div>
           )}
-          <label style={{ fontSize: 11, color: '#999', border: '1px dashed #333', padding: '8px 18px', cursor: 'pointer' }}>
+          <label style={{ fontSize: 11, color: 'var(--desk-muted)', border: '1px dashed var(--desk-line)', padding: '8px 18px', cursor: 'pointer' }}>
             {uploading ? 'Uploading...' : coverImage ? 'Replace' : '+ Upload Cover'}
             <input type="file" accept="image/*" onChange={e => e.target.files?.[0] && uploadCover(e.target.files[0])} style={{ display: 'none' }} />
           </label>
           {coverImage && (
-            <button type="button" onClick={() => setCoverImage('')} style={{ fontSize: 11, color: '#C41E3A', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>Remove</button>
+            <button type="button" onClick={() => setCoverImage('')} style={{ fontSize: 11, color: 'var(--desk-accent)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>Remove</button>
           )}
         </div>
       </div>
 
       {/* Content */}
       <div style={field}>
-        <label style={label}>Content <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(Markdown — use ## for headings, **bold**, - for lists)</span></label>
+        <label style={label}>Content <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(Markdown — use ## for headings, **bold**, - for lists)</span></label>
         <textarea
           style={{ ...inputStyle, resize: 'vertical', fontFamily: 'monospace', fontSize: 13, lineHeight: 1.7 }}
           rows={20}
@@ -172,33 +177,26 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
 
       {/* SEO */}
       <div style={{ paddingTop: 8, marginBottom: 24 }}>
-        <p style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#C41E3A', marginBottom: 16 }}>SEO (Search Engine)</p>
+        <p style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--desk-accent)', marginBottom: 16 }}>SEO (Search Engine)</p>
         <div style={field}>
-          <label style={label}>SEO Title <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(defaults to post title)</span></label>
+          <label style={label}>SEO Title <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(defaults to post title)</span></label>
           <input style={inputStyle} value={form.seo_title} onChange={e => setForm(f => ({ ...f, seo_title: e.target.value }))} onFocus={focus} onBlur={blur} placeholder={form.title} />
         </div>
         <div style={field}>
           <label style={label}>SEO Description</label>
           <textarea style={{ ...inputStyle, resize: 'vertical' }} rows={2} maxLength={160} value={form.seo_description} onChange={e => setForm(f => ({ ...f, seo_description: e.target.value }))} onFocus={focus} onBlur={blur} placeholder="Brief description for search results..." />
-          <p style={{ fontSize: 10, color: '#444', marginTop: 4 }}>{form.seo_description.length}/160</p>
+          <p style={{ fontSize: 10, color: 'var(--desk-muted)', marginTop: 4 }}>{form.seo_description.length}/160</p>
         </div>
       </div>
 
-      {/* Published toggle */}
-      <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 28 }}>
-        <div onClick={() => setForm(f => ({ ...f, published: !f.published }))} style={{ width: 36, height: 20, borderRadius: 10, background: form.published ? '#C41E3A' : '#333', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
-          <div style={{ position: 'absolute', top: 2, left: form.published ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }} />
-        </div>
-        <span style={{ fontSize: 12, color: '#999' }}>{form.published ? 'Published — visible on site' : 'Draft — hidden from site'}</span>
-      </label>
-
-      {error && <p style={{ fontSize: 13, color: '#C41E3A', marginBottom: 16 }}>{error}</p>}
+      <Visibility live={form.published} onChange={published=>setForm({...form,published})}/>
+  {error && <p style={{ fontSize: 13, color: 'var(--desk-accent)', marginBottom: 16 }}>{error}</p>}
 
       <div style={{ display: 'flex', gap: 12 }}>
-        <button type="submit" disabled={saving} style={{ padding: '12px 32px', background: saving ? '#333' : '#C41E3A', color: 'white', border: 'none', fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}>
-          {saving ? 'Saving...' : post ? 'Update Post' : 'Create Post'}
+        <button type="submit" disabled={saving || uploading} style={{ padding: '12px 32px', background: saving ? 'var(--desk-line)' : 'var(--desk-action)', color: 'white', border: 'none', fontSize: 12, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}>
+          {saving ? 'Saving...' : form.published ? (post?.published?'Update live post':'Publish post') : (post?.published?'Unpublish & save draft':'Save draft')}
         </button>
-        <button type="button" onClick={() => router.push('/admin/blog')} style={{ padding: '12px 24px', background: 'transparent', border: '1px solid #333', color: '#999', fontSize: 12, fontFamily: 'inherit' }}>
+        <button type="button" onClick={() => router.push('/admin/blog')} style={{ padding: '12px 24px', background: 'transparent', border: '1px solid var(--desk-line)', color: 'var(--desk-muted)', fontSize: 12, fontFamily: 'inherit' }}>
           Cancel
         </button>
       </div>

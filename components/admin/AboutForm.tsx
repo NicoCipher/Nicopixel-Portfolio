@@ -1,4 +1,5 @@
 'use client'
+import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { AboutContent } from '@/types'
@@ -6,13 +7,13 @@ import Image from 'next/image'
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '12px 16px',
-  background: '#0A0A0A', border: '1px solid #1F1F1F',
-  color: '#FAFAF9', fontSize: 14, outline: 'none',
+  background: 'var(--desk-surface)', border: '1px solid var(--desk-line)',
+  color: 'var(--desk-ink)', fontSize: 14, outline: 'none',
   fontFamily: 'inherit', transition: 'border-color 0.2s',
 }
 const labelStyle: React.CSSProperties = {
   fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase',
-  color: '#555', display: 'block', marginBottom: 8,
+  color: 'var(--desk-muted)', display: 'block', marginBottom: 8,
 }
 
 export function AboutForm({ about }: { about?: AboutContent | null }) {
@@ -58,6 +59,7 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
 
     setSaving(false)
     if (error) { alert(`Couldn't save: ${error.message}`); return }
+    await refreshPublication()
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
   }
@@ -68,18 +70,18 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
       <div>
         <label style={labelStyle}>Profile Photo</label>
         <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start' }}>
-          <div style={{ width: 120, height: 160, background: '#0A0A0A', border: '1px solid #1F1F1F', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
+          <div style={{ width: 120, height: 160, background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
             {profileImage
               ? <Image src={profileImage} alt="Profile" fill style={{ objectFit: 'cover' }} />
               : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <span style={{ fontFamily: 'Georgia', fontSize: 40, fontStyle: 'italic', color: '#333' }}>N</span>
+                  <span style={{ fontFamily: 'Georgia', fontSize: 40, fontStyle: 'italic', color: 'var(--desk-line)' }}>N</span>
                 </div>
             }
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label style={{
               display: 'inline-block', padding: '10px 20px',
-              border: '1px dashed #333', color: '#555',
+              border: '1px dashed var(--desk-line)', color: 'var(--desk-muted)',
               fontSize: 12, letterSpacing: '0.1em',
               textTransform: 'uppercase', cursor: 'pointer',
             }}>
@@ -87,7 +89,7 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
               <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
             </label>
             {profileImage && (
-              <button onClick={() => setProfileImage('')} style={{ fontSize: 11, color: '#C41E3A', background: 'none', border: 'none', textAlign: 'left', fontFamily: 'inherit' }}>
+              <button onClick={() => setProfileImage('')} style={{ fontSize: 11, color: 'var(--desk-accent)', background: 'none', border: 'none', textAlign: 'left', fontFamily: 'inherit' }}>
                 Remove photo
               </button>
             )}
@@ -100,8 +102,8 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
         <label style={labelStyle}>Headline</label>
         <input style={inputStyle} value={form.headline}
           onChange={e => setForm(f => ({ ...f, headline: e.target.value }))}
-          onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-          onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+          onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+          onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
           placeholder="Design that earns attention."
         />
       </div>
@@ -111,8 +113,8 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
         <label style={labelStyle}>Subheadline</label>
         <input style={inputStyle} value={form.subheadline}
           onChange={e => setForm(f => ({ ...f, subheadline: e.target.value }))}
-          onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-          onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+          onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+          onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
           placeholder="Brand · Events · Print"
         />
       </div>
@@ -123,8 +125,8 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
         <textarea style={{ ...inputStyle, resize: 'vertical' }} rows={5}
           value={form.bio}
           onChange={e => setForm(f => ({ ...f, bio: e.target.value }))}
-          onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-          onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+          onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+          onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
           placeholder="Tell your story..."
         />
       </div>
@@ -135,13 +137,13 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           {tools.map((tool, i) => (
             <span key={i} style={{
-              padding: '6px 12px', background: '#1A1A1A',
-              border: '1px solid #333', fontSize: 12, color: '#999',
+              padding: '6px 12px', background: 'var(--desk-raised)',
+              border: '1px solid var(--desk-line)', fontSize: 12, color: 'var(--desk-muted)',
               display: 'flex', alignItems: 'center', gap: 8,
             }}>
               {tool}
               <button onClick={() => setTools(t => t.filter((_, j) => j !== i))} style={{
-                background: 'none', border: 'none', color: '#555', fontSize: 14, cursor: 'pointer', lineHeight: 1,
+                background: 'none', border: 'none', color: 'var(--desk-muted)', fontSize: 14, cursor: 'pointer', lineHeight: 1,
               }}>×</button>
             </span>
           ))}
@@ -149,8 +151,8 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
         <div style={{ display: 'flex', gap: 8 }}>
           <input style={{ ...inputStyle, flex: 1 }}
             value={newTool} onChange={e => setNewTool(e.target.value)}
-            onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-            onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+            onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+            onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
             onKeyDown={e => {
               if (e.key === 'Enter' && newTool.trim()) {
                 setTools(t => [...t, newTool.trim()])
@@ -169,7 +171,7 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
             }}
             style={{
               padding: '0 18px',
-              background: '#C41E3A', color: 'white',
+              background: 'var(--desk-action)', color: 'white',
               border: 'none', fontSize: 11, fontWeight: 600,
               letterSpacing: '0.1em', textTransform: 'uppercase',
               fontFamily: 'inherit', flexShrink: 0,
@@ -181,13 +183,13 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
       {/* Save */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, paddingTop: 8 }}>
         <button onClick={handleSave} disabled={saving} style={{
-          padding: '12px 32px', background: saving ? '#333' : '#C41E3A',
+          padding: '12px 32px', background: saving ? 'var(--desk-line)' : 'var(--desk-action)',
           color: 'white', border: 'none', fontSize: 12, fontWeight: 600,
           letterSpacing: '0.12em', textTransform: 'uppercase', fontFamily: 'inherit',
         }}>
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
-        {saved && <span style={{ fontSize: 12, color: '#4CAF50' }}>✓ Saved</span>}
+        {saved && <span style={{ fontSize: 12, color: 'var(--desk-green)' }}>✓ Saved</span>}
       </div>
     </div>
   )

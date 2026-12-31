@@ -1,17 +1,18 @@
 'use client'
+import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '11px 14px',
-  background: '#0A0A0A', border: '1px solid #1F1F1F',
-  color: '#FAFAF9', fontSize: 13, outline: 'none',
+  background: 'var(--desk-surface)', border: '1px solid var(--desk-line)',
+  color: 'var(--desk-ink)', fontSize: 13, outline: 'none',
   fontFamily: 'inherit', transition: 'border-color 0.2s',
 }
-const focus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = '#C41E3A')
-const blur  = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = '#1F1F1F')
-const label: React.CSSProperties = { fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 7 }
+const focus = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = 'var(--desk-accent)')
+const blur  = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (e.target.style.borderColor = 'var(--desk-line)')
+const label: React.CSSProperties = { fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 7 }
 const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', marginBottom: 16 }
 
 type Milestone = {
@@ -38,6 +39,7 @@ export function MilestonesManager({ initialMilestones }: { initialMilestones: Mi
       const { error } = await supabase.from('career_milestones').update(rest).eq('id', id)
       if (error) { alert(`Couldn't save: ${error.message}`); return }
     }
+    await refreshPublication()
     flash(); router.refresh()
   }
 
@@ -64,11 +66,11 @@ export function MilestonesManager({ initialMilestones }: { initialMilestones: Mi
           id: `new-${Date.now()}`, date_range: '', sort_year: new Date().getFullYear(),
           title: '', subtitle: '', description: '', sort_order: ms.length + 1, active: true,
         }])}
-        style={{ padding: '10px 24px', background: 'transparent', border: '1px dashed #333', color: '#555', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}
+        style={{ padding: '10px 24px', background: 'transparent', border: '1px dashed var(--desk-line)', color: 'var(--desk-muted)', fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}
       >+ Add Milestone</button>
 
       {saved && (
-        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 999, background: '#1A2A1A', border: '1px solid #4CAF50', padding: '12px 20px', fontSize: 13, color: '#4CAF50', boxShadow: '0 4px 20px rgba(0,0,0,0.4)' }}>
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 999, background: 'var(--desk-success)', border: '1px solid var(--desk-green)', padding: '12px 20px', fontSize: 13, color: 'var(--desk-green)', boxShadow: '0 4px 20px rgba(0,0,0,0.4)' }}>
           ✓ Saved
         </div>
       )}
@@ -85,31 +87,31 @@ function MilestoneEditor({ milestone, onSave, onDelete, onChange }: {
   const [open, setOpen] = useState(milestone.id.startsWith('new-'))
 
   return (
-    <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F' }}>
+    <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)' }}>
       <div onClick={() => setOpen(!open)} style={{ padding: '14px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}>
-        <span style={{ fontSize: 14, color: '#FAFAF9', fontWeight: 500 }}>
-          {milestone.title || 'New Milestone'} {milestone.date_range && <span style={{ color: '#555', fontWeight: 400 }}>· {milestone.date_range}</span>}
+        <span style={{ fontSize: 14, color: 'var(--desk-ink)', fontWeight: 500 }}>
+          {milestone.title || 'New Milestone'} {milestone.date_range && <span style={{ color: 'var(--desk-muted)', fontWeight: 400 }}>· {milestone.date_range}</span>}
         </span>
-        <span style={{ color: '#555', fontSize: 12 }}>{open ? '▲' : '▼'}</span>
+        <span style={{ color: 'var(--desk-muted)', fontSize: 12 }}>{open ? '▲' : '▼'}</span>
       </div>
       {open && (
-        <div style={{ padding: '0 20px 20px', borderTop: '1px solid #1A1A1A', paddingTop: 20 }}>
+        <div style={{ padding: '0 20px 20px', borderTop: '1px solid var(--desk-raised)', paddingTop: 20 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
             <div style={field}>
-              <label style={label}>Date Range <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(displayed as-is)</span></label>
+              <label style={label}>Date Range <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(displayed as-is)</span></label>
               <input style={inputStyle} value={milestone.date_range} onChange={e => onChange({ ...milestone, date_range: e.target.value })} placeholder="2024 — Present" onFocus={focus} onBlur={blur} />
             </div>
             <div style={field}>
-              <label style={label}>Sort Year <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(controls order, most recent first)</span></label>
+              <label style={label}>Sort Year <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(controls order, most recent first)</span></label>
               <input type="number" style={inputStyle} value={milestone.sort_year} onChange={e => onChange({ ...milestone, sort_year: parseInt(e.target.value) || new Date().getFullYear() })} onFocus={focus} onBlur={blur} />
             </div>
           </div>
           <div style={field}>
-            <label style={label}>Title <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(role or achievement)</span></label>
+            <label style={label}>Title <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(role or achievement)</span></label>
             <input style={inputStyle} value={milestone.title} onChange={e => onChange({ ...milestone, title: e.target.value })} placeholder="Creative Director" onFocus={focus} onBlur={blur} />
           </div>
           <div style={field}>
-            <label style={label}>Subtitle <span style={{ color: '#444', textTransform: 'none', letterSpacing: 0 }}>(company or context)</span></label>
+            <label style={label}>Subtitle <span style={{ color: 'var(--desk-muted)', textTransform: 'none', letterSpacing: 0 }}>(company or context)</span></label>
             <input style={inputStyle} value={milestone.subtitle || ''} onChange={e => onChange({ ...milestone, subtitle: e.target.value })} placeholder="Nicopixel · Freelance, Lagos" onFocus={focus} onBlur={blur} />
           </div>
           <div style={{ ...field, marginBottom: 16 }}>
@@ -117,14 +119,14 @@ function MilestoneEditor({ milestone, onSave, onDelete, onChange }: {
             <textarea style={{ ...inputStyle, resize: 'vertical' }} rows={2} value={milestone.description || ''} onChange={e => onChange({ ...milestone, description: e.target.value })} onFocus={focus} onBlur={blur} />
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 16 }}>
-            <div onClick={() => onChange({ ...milestone, active: !milestone.active })} style={{ width: 36, height: 20, borderRadius: 10, background: milestone.active ? '#C41E3A' : '#333', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
+            <div onClick={() => onChange({ ...milestone, active: !milestone.active })} style={{ width: 36, height: 20, borderRadius: 10, background: milestone.active ? 'var(--desk-action)' : 'var(--desk-line)', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
               <div style={{ position: 'absolute', top: 2, left: milestone.active ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }} />
             </div>
-            <span style={{ fontSize: 12, color: '#999' }}>Show on About page</span>
+            <span style={{ fontSize: 12, color: 'var(--desk-muted)' }}>Show on About page</span>
           </label>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={() => onSave(milestone)} style={{ padding: '9px 24px', background: '#C41E3A', color: 'white', border: 'none', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}>Save</button>
-            <button onClick={() => onDelete(milestone.id)} style={{ padding: '9px 14px', background: 'transparent', border: '1px solid #333', color: '#C41E3A', fontSize: 11, fontFamily: 'inherit' }}>Delete</button>
+            <button onClick={() => onSave(milestone)} style={{ padding: '9px 24px', background: 'var(--desk-action)', color: 'white', border: 'none', fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'inherit' }}>Save</button>
+            <button onClick={() => onDelete(milestone.id)} style={{ padding: '9px 14px', background: 'transparent', border: '1px solid var(--desk-line)', color: 'var(--desk-accent)', fontSize: 11, fontFamily: 'inherit' }}>Delete</button>
           </div>
         </div>
       )}

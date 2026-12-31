@@ -13,14 +13,14 @@ export default async function AdminAboutPage() {
   return (
     <div style={{ padding: '40px 48px' }}>
       <div style={{ marginBottom: 36 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>About</h1>
-        <p style={{ fontSize: 13, color: '#555' }}>Edit your bio, photo, and tools.</p>
+        <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>About</h1>
+        <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>Edit your bio, photo, and tools.</p>
       </div>
       <AboutForm about={about} />
 
       <div style={{ marginTop: 56, marginBottom: 36 }}>
-        <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 22, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>Career Milestones</h2>
-        <p style={{ fontSize: 13, color: '#555' }}>The journey timeline shown on your About page. Sort Year controls order — most recent first.</p>
+        <h2 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 22, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>Career Milestones</h2>
+        <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>The journey timeline shown on your About page. Sort Year controls order — most recent first.</p>
       </div>
       <MilestonesManager initialMilestones={milestones ?? []} />
 

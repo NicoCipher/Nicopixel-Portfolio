@@ -17,10 +17,10 @@ export default async function AdminServicesPage() {
   return (
     <div style={{ padding: '40px 48px' }}>
       <div style={{ marginBottom: 36 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>
+        <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>
           Services
         </h1>
-        <p style={{ fontSize: 13, color: '#555' }}>Manage services, process steps, and FAQs shown on the services page.</p>
+        <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>Manage services, process steps, and FAQs shown on the services page.</p>
       </div>
       <ServicesManager
         initialServices={services || []}

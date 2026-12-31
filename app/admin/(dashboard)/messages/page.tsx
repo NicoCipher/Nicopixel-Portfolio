@@ -12,9 +12,9 @@ export default async function MessagesPage() {
   return (
     <div style={{ padding: '40px 48px' }}>
       <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>Messages</h1>
-        <p style={{ fontSize: 13, color: '#555' }}>
-          {unread > 0 ? <span style={{ color: '#C41E3A' }}>{unread} unread</span> : 'All read'} · {messages?.length ?? 0} total
+        <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>Messages</h1>
+        <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>
+          {unread > 0 ? <span style={{ color: 'var(--desk-accent)' }}>{unread} unread</span> : 'All read'} · {messages?.length ?? 0} total
         </p>
       </div>
 

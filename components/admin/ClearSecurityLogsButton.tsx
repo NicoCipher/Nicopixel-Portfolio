@@ -42,16 +42,16 @@ export function ClearSecurityLogsButton() {
       <button onClick={() => setOpen(!open)} style={{
         padding: '10px 20px',
         background: 'transparent',
-        border: '1px solid #333',
-        color: '#666',
+        border: '1px solid var(--desk-line)',
+        color: 'var(--desk-muted)',
         fontSize: 11, fontWeight: 600,
         letterSpacing: '0.12em', textTransform: 'uppercase',
         fontFamily: 'inherit',
         transition: 'border-color 0.2s, color 0.2s',
         cursor: 'pointer',
       }}
-        onMouseEnter={e => { e.currentTarget.style.borderColor = '#C41E3A'; e.currentTarget.style.color = '#C41E3A' }}
-        onMouseLeave={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#666' }}
+        onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--desk-accent)'; e.currentTarget.style.color = 'var(--desk-accent)' }}
+        onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--desk-line)'; e.currentTarget.style.color = 'var(--desk-muted)' }}
       >
         Manage Logs ↓
       </button>
@@ -61,7 +61,7 @@ export function ClearSecurityLogsButton() {
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
           <div style={{
             position: 'absolute', top: '100%', right: 0, marginTop: 4,
-            background: '#0A0A0A', border: '1px solid #2A2A2A',
+            background: 'var(--desk-surface)', border: '1px solid var(--desk-line)',
             zIndex: 50, minWidth: 220,
           }}>
             {[
@@ -76,13 +76,13 @@ export function ClearSecurityLogsButton() {
                   padding: '12px 16px',
                   background: 'none', border: 'none',
                   textAlign: 'left', fontSize: 12,
-                  color: opt.danger ? '#C41E3A' : '#999',
+                  color: opt.danger ? 'var(--desk-accent)' : 'var(--desk-muted)',
                   fontFamily: 'inherit',
-                  borderBottom: '1px solid #1A1A1A',
+                  borderBottom: '1px solid var(--desk-raised)',
                   transition: 'background 0.15s',
                   cursor: 'pointer',
                 }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#111')}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--desk-bg)')}
                 onMouseLeave={e => (e.currentTarget.style.background = 'none')}
               >
                 {clearing ? 'Clearing...' : opt.label}

@@ -10,8 +10,8 @@ export default async function AdminSettingsPage() {
   return (
     <div style={{ padding: '40px 48px' }}>
       <div style={{ marginBottom: 36 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, fontWeight: 400, color: '#FAFAF9', marginBottom: 4 }}>Settings</h1>
-        <p style={{ fontSize: 13, color: '#555' }}>Manage site content and social links.</p>
+        <h1 style={{ fontFamily: 'NPBody, sans-serif', fontSize: 28, fontWeight: 400, color: 'var(--desk-ink)', marginBottom: 4 }}>Settings</h1>
+        <p style={{ fontSize: 13, color: 'var(--desk-muted)' }}>Manage site content and social links.</p>
       </div>
       <SettingsForm settings={settings} />
       <style>{`@media(max-width:900px){ div[style*="padding: 40px 48px"] { padding: 24px !important; } }`}</style>

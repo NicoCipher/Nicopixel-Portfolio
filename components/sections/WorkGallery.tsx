@@ -1,205 +1,320 @@
 'use client'
-import { useState, useEffect } from 'react'
+
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Masonry from 'react-masonry-css'
+import Image from 'next/image'
 import type { Project, Category } from '@/types'
 
-const CATEGORIES = [
-  { key: 'all', label: 'All' },
-  { key: 'brand', label: 'Brand' },
-  { key: 'events', label: 'Events' },
-  { key: 'print', label: 'Print' },
-]
+const categories = ['all', 'brand', 'events', 'print'] as const
+const number = (n: number) => String(n).padStart(2, '0')
+type Piece = Pick<
+  Project,
+  'id' | 'slug' | 'title' | 'category' | 'images' | 'cover_image'
+>
+type Frame = { project: Piece; src: string; position: number; total: number }
 
-const BREAKPOINTS = { default: 4, 1600: 3, 1024: 2, 480: 1 }
+// Lead with the campaign, then show the mark and its physical application.
+const hangingOrder: Record<string, number[]> = {
+  'ephanie-couture-brand-identity': [0, 2, 1, 4],
+  'kemora-logo': [3, 0, 1, 2],
+  showskillz: [0, 1],
+}
+function arrange(project: Piece) {
+  const images = project.images || []
+  const order = hangingOrder[project.slug]
+  const selection = order ? order.map((i) => images[i]) : []
+  const art = Array.from(
+    new Set(
+      [...selection, project.cover_image, ...images].filter(
+        (src): src is string => !!src,
+      ),
+    ),
+  )
+  return art.map((src, i) => ({
+    project,
+    src,
+    position: i + 1,
+    total: art.length,
+  }))
+}
 
-export function WorkGallery({ projects }: { projects: Project[] }) {
-  const [active, setActive] = useState<'all' | Category>('all')
-  const [visible, setVisible] = useState<Project[]>(projects)
-  const [animating, setAnimating] = useState(false)
-
-  const filtered = active === 'all' ? projects : projects.filter(p => p.category === active)
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setAnimating(true), 0)
-    const t2 = setTimeout(() => { setVisible(filtered); setAnimating(false) }, 200)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
-
+function Aperture() {
   return (
-    <div>
-      {/* ── FILTER BAR ── */}
-      <div style={{
-        borderBottom: '1px solid var(--border)',
-        position: 'sticky', top: 64, zIndex: 10,
-        background: 'var(--bg)',
-        overflowX: 'auto', scrollbarWidth: 'none' as React.CSSProperties['scrollbarWidth'],
-      }}>
-        <div style={{ display: 'flex', padding: '0 48px', minWidth: 'max-content', alignItems: 'center', maxWidth: 1320, margin: '0 auto' }}>
-          {CATEGORIES.map(cat => {
-            const count = cat.key === 'all' ? projects.length : projects.filter(p => p.category === cat.key).length
-            const isActive = active === cat.key
-            return (
-              <button key={cat.key} onClick={() => setActive(cat.key as 'all' | Category)} style={{
-                position: 'relative',
-                padding: '18px 28px',
-                background: 'none', border: 'none',
-                fontSize: 11, fontWeight: 600,
-                letterSpacing: '0.14em', textTransform: 'uppercase',
-                color: isActive ? 'var(--fg)' : 'var(--fg-subtle)',
-                display: 'flex', alignItems: 'center', gap: 8,
-                whiteSpace: 'nowrap', flexShrink: 0,
-                transition: 'color 0.2s',
-                borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
-                marginBottom: -1,
-                cursor: 'pointer',
-              }}>
-                {cat.label}
-                <span style={{ fontSize: 11, color: isActive ? 'var(--accent)' : 'var(--fg-subtle)', letterSpacing: '0.04em' }}>{count}</span>
-              </button>
-            )
-          })}
-          <div style={{ marginLeft: 'auto', paddingLeft: 24, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--fg-subtle)', whiteSpace: 'nowrap', flexShrink: 0 }}>
-            {filtered.length} project{filtered.length !== 1 ? 's' : ''}
-          </div>
-        </div>
+    <svg aria-hidden="true" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="50" fill="var(--np-orange)" />
+      <g fill="var(--np-plum)">
+        {Array.from({ length: 8 }, (_, i) => (
+          <path
+            key={i}
+            transform={'rotate(' + i * 45 + ' 50 50)'}
+            d="M50 50L34 0H37L54 50Z"
+          />
+        ))}
+        <circle cx="50" cy="50" r="21" />
+      </g>
+      <path
+        fill="var(--np-peach)"
+        d="M47 35h6v9h3v3h9v6h-9v3h-3v9h-6v-9h-3v-3h-9v-6h9v-3h3Z"
+      />
+    </svg>
+  )
+}
+
+function Viewer({
+  frames,
+  start,
+  close,
+}: {
+  frames: Frame[]
+  start: number
+  close: () => void
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [index, setIndex] = useState(start)
+  const touch = useRef<number | null>(null)
+  const item = frames[index]
+  const move = (delta: number) => {
+    setIndex((i) => (i + delta + frames.length) % frames.length)
+  }
+  useEffect(() => {
+    const node = dialog.current!
+    node.showModal()
+    return () => node.close()
+  }, [])
+  useEffect(() => {
+    dialog.current
+      ?.querySelector('[aria-current="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [index])
+  return (
+    <dialog
+      className="art-viewer"
+      ref={dialog}
+      aria-label="Artwork viewer"
+      onCancel={close}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          move(e.key === 'ArrowRight' ? 1 : -1)
+        }
+      }}
+    >
+      <div className="art-bar">
+        <Link href={'/work/' + item.project.slug} onClick={close}>
+          {item.project.title} ↗
+        </Link>
+        <small aria-live="polite">
+          {number(item.position)} / {number(item.total)}
+        </small>
+        <button type="button" aria-label="Close viewer" onClick={close}>
+          ×
+        </button>
       </div>
-
-      {/* ── MASONRY GALLERY — each image keeps its own natural proportions,
-          like a real showcase wall, not a uniform app-icon grid. ── */}
-      <div style={{
-        opacity: animating ? 0 : 1,
-        transform: animating ? 'translateY(6px)' : 'translateY(0)',
-        transition: 'opacity 0.2s ease, transform 0.2s ease',
-      }}>
-        {visible.length === 0 ? (
-          <div style={{ padding: '100px 0', textAlign: 'center', fontFamily: 'var(--font-heading)', fontSize: 22, fontStyle: 'italic', color: 'var(--fg-subtle)' }}>
-            No projects in this category yet.
-          </div>
-        ) : (
-          <div className="gallery-wrap">
-            <Masonry breakpointCols={BREAKPOINTS} className="masonry-grid" columnClassName="masonry-col">
-              {visible.map(project => (
-                <Link key={project.id} href={`/work/${project.slug}`} className="proj-slot">
-                  <article className="proj-card">
-                    <div className="card-cat-tag">{project.category}</div>
-
-                    {project.cover_image
-                      ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={project.cover_image}
-                          alt={`${project.title} — ${project.category} design by Nicopixel`}
-                          className="gallery-img"
-                          loading="lazy"
-                        />
-                      )
-                      : <div className="proj-card-placeholder"><span>{project.category}</span></div>
-                    }
-
-                    <div className="proj-overlay">
-                      <div className="proj-info">
-                        <h3 className="proj-title">{project.title}</h3>
-                        <span className="proj-view">View Project →</span>
-                      </div>
-                    </div>
-                  </article>
-                </Link>
-              ))}
-            </Masonry>
-          </div>
+      <div
+        className="art-screen"
+        onTouchStart={(e) => {
+          touch.current = e.touches.length === 1 ? e.touches[0].clientX : null
+        }}
+        onTouchEnd={(e) => {
+          if (touch.current === null) return
+          const distance = touch.current - e.changedTouches[0].clientX
+          if (Math.abs(distance) > 48) move(distance > 0 ? 1 : -1)
+          touch.current = null
+        }}
+      >
+        <Image
+          key={index}
+          src={item.src}
+          alt={item.project.title + ' artwork ' + item.position}
+          fill
+          sizes="100vw"
+          priority
+        />
+        {frames.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous artwork"
+              onClick={() => move(-1)}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              aria-label="Next artwork"
+              onClick={() => move(1)}
+            >
+              →
+            </button>
+          </>
         )}
       </div>
+      <div className="art-reel">
+        {frames.map((f, i) => (
+          <button
+            key={f.project.id + '-' + f.position}
+            aria-current={i === index}
+            aria-label={f.project.title + ' artwork ' + f.position}
+            onClick={() => {
+              setIndex(i)
+            }}
+          >
+            <Image src={f.src} fill sizes="64px" alt="" />
+          </button>
+        ))}
+      </div>
+    </dialog>
+  )
+}
 
-      <style>{`
-        .gallery-wrap {
-          padding: 32px 48px 80px;
-          max-width: 1320px;
-          margin: 0 auto;
-        }
+export function WorkGallery({ projects }: { projects: Piece[] }) {
+  const [active, setActive] = useState<'all' | Category>('all')
+  const [grid, setGrid] = useState(false)
+  const [start, setStart] = useState<number | null>(null)
+  const entries = projects
+    .filter((p) => active === 'all' || p.category === active)
+    .map((project) => ({ project, art: arrange(project) }))
+  const frames = entries.flatMap((entry) => entry.art)
 
-        .masonry-grid { display: flex; margin-left: -10px; width: auto; }
-        .masonry-col { padding-left: 10px; background-clip: padding-box; }
-        .masonry-col > a { display: block; margin-bottom: 10px; }
-
-        .card-cat-tag {
-          position: absolute; top: 14px; left: 14px;
-          z-index: 3;
-          font-size: 10px; letter-spacing: 0.12em;
-          font-weight: 500;
-          text-transform: uppercase;
-          color: rgba(255,255,255,0.95);
-          background: rgba(0,0,0,0.55);
-          backdrop-filter: blur(6px);
-          padding: 5px 11px;
-          border: 1px solid rgba(255,255,255,0.15);
-          border-radius: 2px;
-          pointer-events: none;
-        }
-
-        .proj-slot { display: block; text-decoration: none; }
-        .proj-card {
-          position: relative; overflow: hidden;
-          background: var(--bg-secondary);
-          border-radius: 3px;
-        }
-        .gallery-img {
-          display: block; width: 100%; height: auto;
-          /* Sane bounds — varied like Pinterest, but never absurdly tall/short */
-          max-height: 640px; min-height: 160px;
-          object-fit: cover;
-          transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .proj-card:hover .gallery-img { transform: scale(1.04); }
-        .proj-card-placeholder {
-          aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
-        }
-        .proj-card-placeholder span { font-family: var(--font-heading); font-size: 26px; font-style: italic; color: var(--fg-subtle); text-transform: capitalize; }
-
-        .proj-overlay {
-          position: absolute; inset: 0;
-          background: rgba(0,0,0,0);
-          transition: background 0.35s ease;
-          display: flex; flex-direction: column; justify-content: flex-end;
-        }
-        .proj-card:hover .proj-overlay { background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.15) 55%, transparent 85%); }
-        .proj-info {
-          padding: 20px;
-          transform: translateY(10px);
-          transition: transform 0.3s ease;
-          display: flex; flex-direction: column; gap: 5px;
-        }
-        .proj-card:hover .proj-info { transform: translateY(0); }
-        .proj-title {
-          font-family: var(--font-heading);
-          font-size: 18px;
-          font-weight: 400; color: white; margin: 0; line-height: 1.25;
-          opacity: 0; transition: opacity 0.3s ease;
-        }
-        .proj-card:hover .proj-title { opacity: 1; }
-        .proj-view {
-          font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-          color: rgba(255,255,255,0.6);
-          opacity: 0; transition: opacity 0.3s 0.05s ease;
-        }
-        .proj-card:hover .proj-view { opacity: 1; }
-
-        @media(max-width: 767px) {
-          .gallery-wrap { padding: 16px 16px 60px; }
-          .masonry-grid { margin-left: -6px; }
-          .masonry-col { padding-left: 6px; }
-          .masonry-col > a { margin-bottom: 6px; }
-          .gallery-img { max-height: 420px; }
-
-          /* Always show title on mobile — no hover available */
-          .proj-overlay { background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%) !important; }
-          .proj-info { transform: translateY(0) !important; padding: 14px; }
-          .proj-title { opacity: 1 !important; font-size: 14px; }
-          .proj-view { display: none; }
-
-          div[style*="padding: 0 48px"] { padding: 0 16px !important; }
-        }
-      `}</style>
-    </div>
+  return (
+    <section className="exhibit">
+      <header>
+        <h1 aria-label="Work">
+          W<Aperture />
+          RK
+        </h1>
+        <div className="hang-options">
+          <div className="hang-tools">
+            <div role="group" aria-label="Filter projects">
+              {categories.map((cat) => {
+                const count =
+                  cat === 'all'
+                    ? projects.length
+                    : projects.filter((p) => p.category === cat).length
+                return (
+                  <button
+                    key={cat}
+                    disabled={!count}
+                    aria-pressed={active === cat}
+                    onClick={() => setActive(cat)}
+                  >
+                    {cat}
+                    <sup>{number(count)}</sup>
+                  </button>
+                )
+              })}
+            </div>
+            <div role="group" aria-label="Gallery layout">
+              {[false, true].map((mode) => (
+                <button
+                  key={String(mode)}
+                  aria-pressed={grid === mode}
+                  onClick={() => setGrid(mode)}
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path
+                      d={
+                        mode
+                          ? 'M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z'
+                          : 'M0 0h9v16H0zM11 0h5v7h-5zM11 9h5v7h-5z'
+                      }
+                    />
+                  </svg>
+                  {mode ? 'Grid' : 'Showcase'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+      <div
+        key={active + String(grid)}
+        className={grid ? 'hang-grid' : 'hang-show'}
+      >
+        {entries.map(({ project, art }, i) => {
+          const tiles = art.slice(0, grid ? 1 : 3)
+          return (
+            <article
+              className="hang-piece"
+              key={project.id}
+              data-project={project.slug}
+            >
+              <Link className="hang-caption" href={'/work/' + project.slug}>
+                <small>{number(i + 1)}</small>
+                <h2>{project.title}</h2>
+                <span className="hang-rule" />
+                <small>
+                  {project.category === 'brand'
+                    ? 'Brand identity'
+                    : project.category}
+                </small>
+                <span className="hang-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+              <div className="hang-wall" data-count={tiles.length}>
+                {tiles.map((frame, j) => (
+                  <button
+                    key={frame.src}
+                    type="button"
+                    className="hang-frame"
+                    aria-label={
+                      'Enlarge ' + project.title + ' artwork ' + frame.position
+                    }
+                    onClick={() => setStart(frames.indexOf(frame))}
+                  >
+                    <Image
+                      src={frame.src}
+                      alt={project.title + ' ' + frame.position}
+                      fill
+                      priority={i === 0 && j === 0}
+                      sizes={
+                        grid
+                          ? '(max-width:700px) 46vw, 31vw'
+                          : j
+                            ? '(max-width:700px) 46vw, 34vw'
+                            : '(max-width:700px) 92vw, 66vw'
+                      }
+                    />
+                    <span aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        fill="none"
+                      >
+                        <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+                      </svg>
+                    </span>
+                  </button>
+                ))}
+                {!tiles.length && (
+                  <Link className="no-art" href={'/work/' + project.slug}>
+                    {project.title} ↗
+                  </Link>
+                )}
+              </div>
+              {!grid && !!art.length && (
+                <div className="hang-foot">
+                  <button onClick={() => setStart(frames.indexOf(art[0]))}>
+                    <i aria-hidden="true" />
+                    {number(art.length)} {art.length === 1 ? 'image' : 'images'}
+                  </button>
+                  <Link href={'/work/' + project.slug}>View project ↗</Link>
+                </div>
+              )}
+            </article>
+          )
+        })}
+        {!entries.length && <p>No projects published yet.</p>}
+      </div>
+      {start !== null && (
+        <Viewer frames={frames} start={start} close={() => setStart(null)} />
+      )}
+    </section>
   )
 }

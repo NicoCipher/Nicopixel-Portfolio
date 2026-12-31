@@ -1,4 +1,5 @@
 'use client'
+import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
@@ -7,18 +8,18 @@ import { FONT_PAIRING_VARS } from '@/lib/fonts'
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '12px 16px',
-  background: '#0A0A0A', border: '1px solid #1F1F1F',
-  color: '#FAFAF9', fontSize: 14, outline: 'none',
+  background: 'var(--desk-surface)', border: '1px solid var(--desk-line)',
+  color: 'var(--desk-ink)', fontSize: 14, outline: 'none',
   fontFamily: 'inherit', transition: 'border-color 0.2s',
 }
 const labelStyle: React.CSSProperties = {
   fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase',
-  color: '#555', display: 'block', marginBottom: 8,
+  color: 'var(--desk-muted)', display: 'block', marginBottom: 8,
 }
 const sectionTitle: React.CSSProperties = {
   fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase',
-  color: '#C41E3A', marginBottom: 20, paddingBottom: 12,
-  borderBottom: '1px solid #1F1F1F',
+  color: 'var(--desk-accent)', marginBottom: 20, paddingBottom: 12,
+  borderBottom: '1px solid var(--desk-line)',
 }
 
 const FIELDS = [
@@ -92,6 +93,7 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
     )
 
     setSaving(false)
+    await refreshPublication()
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
   }
@@ -101,40 +103,40 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
 
       {/* Logo & Favicon */}
       <div>
-        <p style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#C41E3A', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid #1F1F1F' }}>Branding</p>
+        <p style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--desk-accent)', marginBottom: 20, paddingBottom: 12, borderBottom: '1px solid var(--desk-line)' }}>Branding</p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
           {/* Logo */}
           <div>
-            <label style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 12 }}>Site Logo</label>
-            <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 16, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', minHeight: 100, justifyContent: 'center' }}>
+            <label style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 12 }}>Site Logo</label>
+            <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', minHeight: 100, justifyContent: 'center' }}>
               {values.logo_url
                 ? <><div style={{ position: 'relative', width: 120, height: 48 }}><Image src={values.logo_url} alt="Logo" fill style={{ objectFit: 'contain' }} /></div>
-                    <button onClick={() => setValues(v => ({ ...v, logo_url: '' }))} style={{ fontSize: 11, color: '#C41E3A', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>Remove</button></>
-                : <span style={{ fontSize: 12, color: '#444', textAlign: 'center' }}>No logo uploaded</span>
+                    <button onClick={() => setValues(v => ({ ...v, logo_url: '' }))} style={{ fontSize: 11, color: 'var(--desk-accent)', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>Remove</button></>
+                : <span style={{ fontSize: 12, color: 'var(--desk-muted)', textAlign: 'center' }}>No logo uploaded</span>
               }
-              <label style={{ fontSize: 11, color: '#555', border: '1px dashed #333', padding: '6px 16px', cursor: 'pointer', textAlign: 'center' }}>
+              <label style={{ fontSize: 11, color: 'var(--desk-muted)', border: '1px dashed var(--desk-line)', padding: '6px 16px', cursor: 'pointer', textAlign: 'center' }}>
                 {uploading === 'logo_url' ? 'Uploading...' : '+ Upload Logo'}
                 <input type="file" accept="image/*,image/svg+xml" onChange={e => e.target.files?.[0] && uploadAsset(e.target.files[0], 'logo_url')} style={{ display: 'none' }} />
               </label>
             </div>
-            <p style={{ fontSize: 10, color: '#444', marginTop: 6 }}>PNG, SVG recommended. Will appear in navbar and admin panel.</p>
+            <p style={{ fontSize: 10, color: 'var(--desk-muted)', marginTop: 6 }}>PNG, SVG recommended. Will appear in navbar and admin panel.</p>
           </div>
 
           {/* Favicon */}
           <div>
-            <label style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#555', display: 'block', marginBottom: 12 }}>Favicon</label>
-            <div style={{ background: '#0A0A0A', border: '1px solid #1F1F1F', padding: 16, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', minHeight: 100, justifyContent: 'center' }}>
+            <label style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--desk-muted)', display: 'block', marginBottom: 12 }}>Favicon</label>
+            <div style={{ background: 'var(--desk-surface)', border: '1px solid var(--desk-line)', padding: 16, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', minHeight: 100, justifyContent: 'center' }}>
               {values.favicon_url
                 ? <><div style={{ position: 'relative', width: 48, height: 48 }}><Image src={values.favicon_url} alt="Favicon" fill style={{ objectFit: 'contain' }} /></div>
-                    <button onClick={() => setValues(v => ({ ...v, favicon_url: '' }))} style={{ fontSize: 11, color: '#C41E3A', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>Remove</button></>
-                : <span style={{ fontSize: 12, color: '#444', textAlign: 'center' }}>No favicon uploaded</span>
+                    <button onClick={() => setValues(v => ({ ...v, favicon_url: '' }))} style={{ fontSize: 11, color: 'var(--desk-accent)', background: 'none', border: 'none', fontFamily: 'inherit', cursor: 'pointer' }}>Remove</button></>
+                : <span style={{ fontSize: 12, color: 'var(--desk-muted)', textAlign: 'center' }}>No favicon uploaded</span>
               }
-              <label style={{ fontSize: 11, color: '#555', border: '1px dashed #333', padding: '6px 16px', cursor: 'pointer', textAlign: 'center' }}>
+              <label style={{ fontSize: 11, color: 'var(--desk-muted)', border: '1px dashed var(--desk-line)', padding: '6px 16px', cursor: 'pointer', textAlign: 'center' }}>
                 {uploading === 'favicon_url' ? 'Uploading...' : '+ Upload Favicon'}
                 <input type="file" accept="image/*,image/svg+xml" onChange={e => e.target.files?.[0] && uploadAsset(e.target.files[0], 'favicon_url')} style={{ display: 'none' }} />
               </label>
             </div>
-            <p style={{ fontSize: 10, color: '#444', marginTop: 6 }}>ICO, PNG or SVG. 32×32 or 64×64 ideal.</p>
+            <p style={{ fontSize: 10, color: 'var(--desk-muted)', marginTop: 6 }}>ICO, PNG or SVG. 32×32 or 64×64 ideal.</p>
           </div>
         </div>
       </div>
@@ -149,8 +151,8 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
                   style={inputStyle}
                   value={values[field.key] ?? ''}
                   onChange={e => setValues(v => ({ ...v, [field.key]: e.target.value }))}
-                  onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-                  onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+                  onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+                  onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
                   placeholder={field.placeholder}
                 />
               </div>
@@ -173,25 +175,25 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
                     style={{ ...inputStyle, opacity: enabled ? 1 : 0.5 }}
                     value={values[platform.key] ?? ''}
                     onChange={e => setValues(v => ({ ...v, [platform.key]: e.target.value }))}
-                    onFocus={e => (e.target.style.borderColor = '#C41E3A')}
-                    onBlur={e => (e.target.style.borderColor = '#1F1F1F')}
+                    onFocus={e => (e.target.style.borderColor = 'var(--desk-accent)')}
+                    onBlur={e => (e.target.style.borderColor = 'var(--desk-line)')}
                     placeholder={platform.placeholder}
                   />
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 12, cursor: 'pointer', flexShrink: 0 }}>
                   <div
                     onClick={() => setValues(v => ({ ...v, [`${platform.key}_enabled`]: enabled ? 'false' : 'true' }))}
-                    style={{ width: 36, height: 20, borderRadius: 10, background: enabled ? '#C41E3A' : '#333', position: 'relative', transition: 'background 0.2s' }}
+                    style={{ width: 36, height: 20, borderRadius: 10, background: enabled ? 'var(--desk-action)' : 'var(--desk-line)', position: 'relative', transition: 'background 0.2s' }}
                   >
                     <div style={{ position: 'absolute', top: 2, left: enabled ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'left 0.2s' }} />
                   </div>
-                  <span style={{ fontSize: 11, color: '#666', width: 38 }}>{enabled ? 'Shown' : 'Hidden'}</span>
+                  <span style={{ fontSize: 11, color: 'var(--desk-muted)', width: 38 }}>{enabled ? 'Shown' : 'Hidden'}</span>
                 </label>
               </div>
             )
           })}
         </div>
-        <p style={{ fontSize: 11, color: '#444', marginTop: 10 }}>Toggle off to hide a link from the site without losing the saved URL.</p>
+        <p style={{ fontSize: 11, color: 'var(--desk-muted)', marginTop: 10 }}>Toggle off to hide a link from the site without losing the saved URL.</p>
       </div>
 
       {/* Typography — curated pairings only, to keep the site's design coherent */}
@@ -204,8 +206,8 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
               <label key={pairing.key} style={{
                 display: 'flex', alignItems: 'flex-start', gap: 14,
                 padding: '16px 18px', cursor: 'pointer',
-                background: isActive ? '#1A0A0C' : '#0A0A0A',
-                border: `1px solid ${isActive ? '#C41E3A' : '#1F1F1F'}`,
+                background: isActive ? 'var(--desk-soft)' : 'var(--desk-surface)',
+                border: `1px solid ${isActive ? 'var(--desk-accent)' : 'var(--desk-line)'}`,
                 transition: 'border-color 0.2s, background 0.2s',
               }}>
                 <input
@@ -213,11 +215,11 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
                   name="font_pairing"
                   checked={isActive}
                   onChange={() => setValues(v => ({ ...v, font_pairing: pairing.key }))}
-                  style={{ marginTop: 4, accentColor: '#C41E3A', cursor: 'pointer' }}
+                  style={{ marginTop: 4, accentColor: 'var(--desk-accent)', cursor: 'pointer' }}
                 />
                 <div>
-                  <div style={{ fontFamily: FONT_PAIRING_VARS[pairing.key]?.heading ?? pairing.heading, fontSize: 19, color: '#FAFAF9', marginBottom: 4 }}>{pairing.label}</div>
-                  <p style={{ fontSize: 12, color: '#666', margin: 0, fontFamily: FONT_PAIRING_VARS[pairing.key]?.body ?? pairing.body }}>{pairing.description}</p>
+                  <div style={{ fontFamily: FONT_PAIRING_VARS[pairing.key]?.heading ?? pairing.heading, fontSize: 19, color: 'var(--desk-ink)', marginBottom: 4 }}>{pairing.label}</div>
+                  <p style={{ fontSize: 12, color: 'var(--desk-muted)', margin: 0, fontFamily: FONT_PAIRING_VARS[pairing.key]?.body ?? pairing.body }}>{pairing.description}</p>
                 </div>
               </label>
             )
@@ -239,7 +241,7 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
               <option key={opt.value} value={opt.value}>{opt.label}</option>
             ))}
           </select>
-          <p style={{ fontSize: 11, color: '#444', marginTop: 8, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 11, color: 'var(--desk-muted)', marginTop: 8, lineHeight: 1.6 }}>
             You&apos;ll be automatically signed out of the admin panel after this much time with no activity.
             30 minutes is a reasonable, commonly-used default for a site like this — tighten it to 10–15 minutes
             if you often use shared or public computers; relax it to 60 if you&apos;re always on a private device.
@@ -250,13 +252,13 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <button onClick={handleSave} disabled={saving} style={{
-          padding: '12px 32px', background: saving ? '#333' : '#C41E3A',
+          padding: '12px 32px', background: saving ? 'var(--desk-line)' : 'var(--desk-action)',
           color: 'white', border: 'none', fontSize: 12, fontWeight: 600,
           letterSpacing: '0.12em', textTransform: 'uppercase', fontFamily: 'inherit',
         }}>
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
-        {saved && <span style={{ fontSize: 12, color: '#4CAF50' }}>✓ Saved successfully</span>}
+        {saved && <span style={{ fontSize: 12, color: 'var(--desk-green)' }}>✓ Saved successfully</span>}
       </div>
     </div>
   )

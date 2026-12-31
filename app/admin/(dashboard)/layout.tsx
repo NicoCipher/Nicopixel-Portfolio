@@ -13,9 +13,9 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   const timeoutMinutes = data?.value ? parseInt(data.value, 10) : 30
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0A0A0A' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--desk-surface)' }}>
       <AdminSidebar />
-      <main style={{ marginLeft: 240, background: '#111111', minHeight: '100vh' }}>
+      <main style={{ marginLeft: 240, background: 'var(--desk-bg)', minHeight: '100vh' }}>
         <div style={{ maxWidth: 1480, margin: '0 auto' }}>
           <Suspense>
             <SessionGuard timeoutMinutes={timeoutMinutes}>

@@ -85,13 +85,13 @@ export function LoginTimeoutBanner() {
 
   return (
     <div style={{
-      background: '#1A0A0A', border: '1px solid #C41E3A',
+      background: 'var(--desk-soft)', border: '1px solid var(--desk-accent)',
       padding: '12px 20px', marginBottom: 24,
-      fontSize: 13, color: '#C41E3A',
+      fontSize: 13, color: 'var(--desk-accent)',
       display: 'flex', justifyContent: 'space-between', alignItems: 'center',
     }}>
       <span>Session expired. Please sign in again.</span>
-      <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', color: '#C41E3A', fontSize: 18, cursor: 'pointer' }}>×</button>
+      <button onClick={() => setShow(false)} style={{ background: 'none', border: 'none', color: 'var(--desk-accent)', fontSize: 18, cursor: 'pointer' }}>×</button>
     </div>
   )
 }
