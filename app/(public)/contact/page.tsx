@@ -21,7 +21,23 @@ export const metadata: Metadata = {
   }),
 }
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ project?: string | string[] }>
+}) {
+  const { project } = await searchParams
+  const reference =
+    typeof project === 'string' && project.length <= 160 && project
+      ? (
+          await createPublicClient()
+            .from('projects')
+            .select('title,category,cover_image,slug')
+            .eq('published', true)
+            .eq('slug', project)
+            .maybeSingle()
+        ).data
+      : null
   const { data } = await createPublicClient()
     .from('site_settings')
     .select('key,value')
@@ -31,6 +47,8 @@ export default async function ContactPage() {
   )
   return (
     <ContactPageClient
+      key={reference?.slug ?? 'direct'}
+      reference={reference}
       contactEmail={settings.email || 'nicocipherr@gmail.com'}
       location={settings.contact_location || 'Lagos, Nigeria'}
     />

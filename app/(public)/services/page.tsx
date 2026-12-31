@@ -1,3 +1,4 @@
+import { serviceCategory } from '@/lib/serviceCategory'
 import { createPublicClient } from '@/lib/supabase/static'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -20,7 +21,7 @@ type ServiceRow = {
   description: string | null
   deliverables: string[]
   timeline: string | null
-  category: string
+  category?: string | null
 }
 type Sample = Pick<
   Project,
@@ -121,9 +122,9 @@ export default async function ServicesPage() {
             <h2 id={'title-' + s.id}>{s.title}</h2>
           </div>
           <ServiceDeck
-            plates={selectPlates(s.category, projects || [])}
+            plates={selectPlates(serviceCategory(s), projects || [])}
             name={s.title}
-            events={s.category === 'events'}
+            events={serviceCategory(s) === 'events'}
             priority={i === 0}
           />
           <div className="svc-copy">

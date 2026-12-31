@@ -283,3 +283,36 @@
     }
   }
 }
+.voice-progress {
+  height: 3px;
+  margin-top: -2px;
+  background: var(--np-orange);
+  transform-origin: left;
+  animation: voice-clock linear both;
+}
+@keyframes voice-clock {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-progress {
+    animation: none;
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .voice-head {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .voice-head > div {
+    margin-left: auto;
+  }
+  .voice-head span {
+    margin: 0 5px 0 0;
+  }
+}

@@ -315,3 +315,34 @@
     text-decoration: none;
   }
 }
+.post-reference {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f3e1cd;
+  color: #291320;
+  padding: 10px 14px 10px 10px;
+  border-left: 4px solid var(--np-orange);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.post-reference img {
+  object-fit: cover;
+  width: 68px;
+  height: 56px;
+}
+.post-reference small {
+  display: block;
+  font: 11px NPMono;
+  text-transform: uppercase;
+  color: #903311;
+  margin-bottom: 4px;
+}
+.post-reference button {
+  font-size: 24px;
+  cursor: pointer;
+  margin-left: auto;
+  color: inherit;
+  min-width: 40px;
+  height: 40px;
+}

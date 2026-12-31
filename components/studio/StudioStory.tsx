@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import './story.css'
 
 type Reason = { id: string; title: string; description: string | null }
@@ -44,11 +44,49 @@ function SunPrint() {
 function Voices({ items }: { items: Testimonial[] }) {
   const [index, setIndex] = useState(0)
   const current = index % items.length
+  const section = useRef<HTMLElement>(null)
+  const [paused, setPaused] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [hover, setHover] = useState(false)
+  const [motion, setMotion] = useState(false)
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    let inFrame = false
+    function sync() {
+      setVisible(inFrame && !document.hidden)
+      setMotion(media.matches)
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inFrame = entry.isIntersecting
+        sync()
+      },
+      { rootMargin: '-12% 0px' },
+    )
+    observer.observe(section.current!)
+    media.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
+  const auto = motion && items.length > 1
+  const running = auto && visible && !paused && !hover
+  const seconds = Math.max(
+    9,
+    2 + items[current].quote.trim().split(/\s+/).length / 3,
+  )
   const move = (step: number) =>
     setIndex((i) => (i + step + items.length) % items.length)
   return (
     <section
       id="testimonials"
+      ref={section}
+      onFocusCapture={(e) => {
+        if (e.target.matches(':focus-visible')) setPaused(true)
+      }}
       className="np-voices"
       aria-labelledby="voice-heading"
     >
@@ -60,29 +98,76 @@ function Voices({ items }: { items: Testimonial[] }) {
               {String(current + 1).padStart(2, '0')} /{' '}
               {String(items.length).padStart(2, '0')}
             </span>
+            {auto && (
+              <button
+                type="button"
+                aria-label={
+                  paused ? 'Resume testimonials' : 'Pause testimonials'
+                }
+                onClick={() => setPaused(!paused)}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={paused ? 'M2 1L13 7L2 13Z' : 'M2 1h3v12H2zM9 1h3v12H9z'}
+                  />
+                </svg>
+              </button>
+            )}
             <button
               type="button"
               aria-label="Previous testimonial"
-              onClick={() => move(-1)}
+              onClick={() => {
+                setPaused(true)
+                move(-1)
+              }}
             >
               ←
             </button>
             <button
               type="button"
               aria-label="Next testimonial"
-              onClick={() => move(1)}
+              onClick={() => {
+                setPaused(true)
+                move(1)
+              }}
             >
               →
             </button>
           </div>
         )}
       </div>
-      <div className="voice-body">
+      {auto && (
+        <div
+          aria-hidden="true"
+          key={items[current].id}
+          className="voice-progress"
+          style={{
+            animationDuration: seconds + 's',
+            animationPlayState: running ? 'running' : 'paused',
+          }}
+          onAnimationEnd={() => {
+            if (running) move(1)
+          }}
+        />
+      )}
+      <div
+        className="voice-body"
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setHover(true)
+        }}
+        onPointerLeave={() => setHover(false)}
+      >
         <svg viewBox="0 0 21 15" aria-hidden="true" fill="currentColor">
           <path id="quote-pixel" d="M9 0v3H6v2H4v2h5v8H0V5h2V3h2V1h2V0Z" />
           <use href="#quote-pixel" x="12" />
         </svg>
-        <div aria-live="polite" aria-atomic="true">
+        <div aria-live={auto && !paused ? 'off' : 'polite'} aria-atomic="true">
           {items.map((entry, i) => (
             <figure key={entry.id} aria-hidden={i !== current}>
               <blockquote>{entry.quote}</blockquote>

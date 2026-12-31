@@ -1,3 +1,4 @@
+import { serviceCategory } from '@/lib/serviceCategory'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Project } from '@/types'
@@ -6,11 +7,11 @@ import './practice.css'
 type Service = {
   id: string
   title: string
-  category: string
+  category?: string | null
   description: string | null
   deliverables: string[] | null
 }
-type Sample = Pick<Project, 'category' | 'cover_image'>
+type Sample = Pick<Project, 'slug' | 'category' | 'cover_image' | 'images'>
 type Props = {
   stats: { num: string; label: string }[]
   services: Service[]
@@ -19,7 +20,6 @@ type Props = {
 }
 
 function serviceArt(category: string, projects: Project[], samples: Sample[]) {
-  if (category === 'brand') return []
   const used = new Set(
     projects.flatMap((p) => [
       p.cover_image || p.images?.[0],
@@ -29,25 +29,27 @@ function serviceArt(category: string, projects: Project[], samples: Sample[]) {
   const covers = samples
     .filter((p) => p.category === category)
     .map((p) => p.cover_image)
-  const frames = projects
+  const frames = samples
     .filter((p) => p.category === category)
     .flatMap((p) => p.images || [])
   const gallery = (slug: string) =>
-    projects.find((p) => p.slug === slug)?.images ?? []
+    samples.find((p) => p.slug === slug)?.images ?? []
   const applications =
     category === 'print'
       ? [
           gallery('kemora-logo')[3],
-          gallery('ephanie-couture-brand-identity')[2],
+          gallery('ephanie-couture-brand-identity')[1],
         ]
       : []
-  return Array.from(
+  const candidates = Array.from(
     new Set(
       [...covers, ...applications, ...frames].filter(
-        (src): src is string => !!src && !used.has(src),
+        (src): src is string => !!src,
       ),
     ),
-  ).slice(0, 2)
+  )
+  const fresh = candidates.filter((src) => !used.has(src))
+  return (fresh.length ? fresh : candidates).slice(0, 2)
 }
 
 function BrandStudy() {
@@ -153,7 +155,8 @@ export function Practice({ stats, services, projects, samples }: Props) {
             <Link href="/services">All services ↗</Link>
           </header>
           {services.map((service, i) => {
-            const art = serviceArt(service.category, projects, samples)
+            const category = serviceCategory(service)
+            const art = serviceArt(category, projects, samples)
             return (
               <Link
                 key={service.id}
@@ -161,9 +164,7 @@ export function Practice({ stats, services, projects, samples }: Props) {
                 className="np-discipline"
               >
                 <div className="np-sample" aria-hidden="true">
-                  {service.category === 'brand' ? (
-                    <BrandStudy />
-                  ) : art.length ? (
+                  {art.length ? (
                     art.map((src) => (
                       <div key={src}>
                         <Image
@@ -174,7 +175,7 @@ export function Practice({ stats, services, projects, samples }: Props) {
                         />
                       </div>
                     ))
-                  ) : service.category === 'events' ? (
+                  ) : category === 'events' ? (
                     <div className="np-gig">
                       <b>
                         AFTER
@@ -184,12 +185,7 @@ export function Practice({ stats, services, projects, samples }: Props) {
                       <span>Admit one</span>
                     </div>
                   ) : (
-                    <Image
-                      src="/brand/logo-peach.svg"
-                      width={90}
-                      height={90}
-                      alt=""
-                    />
+                    <BrandStudy />
                   )}
                 </div>
                 <div className="np-offer">

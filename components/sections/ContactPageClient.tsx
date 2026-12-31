@@ -1,5 +1,6 @@
 'use client'
 import { useState, Suspense, useSyncExternalStore } from 'react'
+import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { BookingEmbed } from '@/components/sections/BookingEmbed'
 import './postcard.css'
@@ -21,7 +22,15 @@ function Calendar() {
   return fits ? <BookingEmbed /> : null
 }
 
-type ContactProps = { contactEmail: string; location: string }
+type ContactProps = {
+  contactEmail: string
+  location: string
+  reference?: {
+    title: string
+    category: string
+    cover_image: string | null
+  } | null
+}
 const EMPTY_FORM = {
   name: '',
   email: '',
@@ -34,7 +43,7 @@ const EMPTY_FORM = {
   preferred_contact: '',
 }
 
-function ContactPageInner({ contactEmail, location }: ContactProps) {
+function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
   const searchParams = useSearchParams()
   const call = searchParams.get('mode') === 'call'
   function switchMode(book: boolean) {
@@ -43,7 +52,23 @@ function ContactPageInner({ contactEmail, location }: ContactProps) {
     else url.searchParams.delete('mode')
     window.history.replaceState(null, '', url)
   }
-  const [form, setForm] = useState(EMPTY_FORM)
+  const type =
+    reference?.category === 'brand'
+      ? 'Brand identity'
+      : reference?.category === 'events'
+        ? 'Event design'
+        : reference?.category === 'print'
+          ? 'Print or packaging'
+          : ''
+  const subject = reference
+    ? ('Project enquiry inspired by ' + reference.title).slice(0, 150)
+    : ''
+  const [form, setForm] = useState({
+    ...EMPTY_FORM,
+    subject,
+    project_type: type,
+  })
+  const [showReference, setShowReference] = useState(!!reference)
   const [status, setStatus] = useState<
     'idle' | 'sending' | 'success' | 'error'
   >('idle')
@@ -188,6 +213,37 @@ function ContactPageInner({ contactEmail, location }: ContactProps) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} onFocus={trackFormStart}>
+              {reference && showReference && (
+                <div className="post-reference">
+                  {reference.cover_image && (
+                    <Image
+                      src={reference.cover_image}
+                      alt=""
+                      width={68}
+                      height={56}
+                    />
+                  )}
+                  <div>
+                    <small>Project reference</small>
+                    {reference.title}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove project reference"
+                    onClick={() => {
+                      setShowReference(false)
+                      setForm((f) => ({
+                        ...f,
+                        subject: f.subject === subject ? '' : f.subject,
+                        project_type:
+                          f.project_type === type ? '' : f.project_type,
+                      }))
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
               {/* Honeypot — hidden from real users, bots tend to fill every field */}
               <input
                 type="text"

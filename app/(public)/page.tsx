@@ -1,4 +1,4 @@
-import {Ticker} from '@/components/studio/Ticker'
+import { Ticker } from '@/components/studio/Ticker'
 import { StudioStory } from '@/components/studio/StudioStory'
 import { createPublicClient } from '@/lib/supabase/static'
 import { Practice } from '@/components/studio/Practice'
@@ -36,9 +36,8 @@ export default async function HomePage() {
       .order('sort_order'),
     supabase
       .from('projects')
-      .select('category,cover_image')
+      .select('slug,category,cover_image,images')
       .eq('published', true)
-      .in('category', ['events', 'print'])
       .order('sort_order'),
   ])
 
@@ -89,7 +88,7 @@ export default async function HomePage() {
         reasons={whyItems ?? []}
         testimonials={testimonials ?? []}
       />
-      <Ticker/>
+      <Ticker />
     </>
   )
 }

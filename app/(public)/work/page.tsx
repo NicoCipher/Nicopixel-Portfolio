@@ -16,6 +16,7 @@ export default async function WorkPage() {
     .select('id,slug,title,category,images,cover_image')
     .eq('published', true)
     .order('sort_order', { ascending: true })
+    .order('id')
 
   return <WorkGallery projects={projects || []} />
 }

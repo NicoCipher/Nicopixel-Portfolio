@@ -70,36 +70,28 @@ export default async function ProjectPage({
 
   if (!project) notFound()
 
-  const { data: related } = await supabase
+  // Match Work even when several projects have the same sort order.
+  const { data: catalogue } = await supabase
     .from('projects')
-    .select('id, title, slug, cover_image, category')
+    .select('id,title,slug,cover_image,category')
     .eq('published', true)
-    .eq('category', project.category)
-    .neq('id', project.id)
-    .limit(3)
-
-  // Next project — same ordering as the Work listing itself, so it reads
-  // as "keep going in order" rather than an arbitrary pick. Wraps around
-  // to the first project if the current one is last.
-  const { data: nextCandidates } = await supabase
-    .from('projects')
-    .select('title, slug, cover_image')
-    .eq('published', true)
-    .neq('id', project.id)
-    .gt('sort_order', project.sort_order)
-    .order('sort_order', { ascending: true })
-    .limit(1)
-  let nextProject = nextCandidates?.[0]
-  if (!nextProject) {
-    const { data: firstProject } = await supabase
-      .from('projects')
-      .select('title, slug, cover_image')
-      .eq('published', true)
-      .neq('id', project.id)
-      .order('sort_order', { ascending: true })
-      .limit(1)
-    nextProject = firstProject?.[0]
-  }
+    .order('sort_order')
+    .order('id')
+  const index = catalogue?.findIndex((p) => p.id === project.id) ?? -1
+  const remaining =
+    catalogue && index >= 0
+      ? [...catalogue.slice(index + 1), ...catalogue.slice(0, index)]
+      : []
+  const [nextProject, ...related] = remaining
+  const others = related
+    .filter((p) => p.category === project.category)
+    .slice(0, 3)
+  const discipline =
+    project.category === 'brand'
+      ? 'brand identity'
+      : project.category === 'events'
+        ? 'event design'
+        : 'print design'
 
   // JSON-LD for this specific project
   const projectUrl = `${BASE_URL}/work/${slug}`
@@ -140,6 +132,8 @@ export default async function ProjectPage({
     switch (key) {
       case 'ephanie-couture-brand-identity':
         return 'couture'
+      case 'edi-s-elegance':
+        return 'parfum'
       case 'kemora-logo':
         return 'botanical'
       case 'showskillz':
@@ -153,7 +147,7 @@ export default async function ProjectPage({
   const gallery: string[] = (project.images || []).filter(Boolean)
   const images = Array.from(
     new Set<string>(
-      (edition === 'studio'
+      (edition === 'studio' || edition === 'parfum'
         ? [project.cover_image, ...gallery]
         : [...gallery, project.cover_image]
       ).filter(Boolean),
@@ -186,10 +180,6 @@ export default async function ProjectPage({
     notes.unshift(['Overview', description.slice(lead.length).trim()])
   }
 
-  const others = related
-    ?.filter((p) => p.slug !== nextProject?.slug)
-    .slice(0, 3)
-
   return (
     <article className="edition" data-edition={edition}>
       <script
@@ -203,6 +193,24 @@ export default async function ProjectPage({
               <Image src={images[0]} alt="" fill sizes="240px" />
             </div>
           )}
+          {edition === 'parfum' && (
+            <svg
+              className="sillage"
+              viewBox="0 0 600 260"
+              fill="none"
+              aria-hidden="true"
+            >
+              {Array.from({ length: 23 }, (_, i) => (
+                <path
+                  key={i}
+                  stroke="currentColor"
+                  strokeWidth=".85"
+                  pathLength="1"
+                  d={`M -12 ${180 + i * 2} C 190 ${340 - i * 9} 270 ${-95 + i * 10} 366 ${72 + i * 4} S 135 ${230 - i * 7} 266 ${136 - i * 3} S 480 ${238 - i * 4} 626 ${14 + i * 3}`}
+                />
+              ))}
+            </svg>
+          )}
           <Link href="/work">← All projects</Link>
           <div>
             <small>
@@ -213,6 +221,7 @@ export default async function ProjectPage({
               {project.industry ||
                 {
                   couture: 'Fashion',
+                  parfum: 'Fragrance',
                   botanical: 'Skincare',
                   record: 'Music',
                   studio: 'Nicopixel',
@@ -236,7 +245,11 @@ export default async function ProjectPage({
                   : undefined
               }
             >
-              {edition === 'couture' && /^ephanie couture$/i.test(title) ? (
+              {edition === 'parfum' && /^edi['’]s elegance$/i.test(title) ? (
+                <>
+                  {title.split(' ')[0]} <em>Elegance</em>
+                </>
+              ) : edition === 'couture' && /^ephanie couture$/i.test(title) ? (
                 <>
                   Ephanie <em>Couture</em>
                 </>
@@ -305,14 +318,42 @@ export default async function ProjectPage({
           )}
         </section>
       )}
-      {others && others.length > 0 && (
+      <div className="edition-brief">
+        <small>Inspired by {title}?</small>
+        <Link href={'/contact?project=' + encodeURIComponent(slug)}>
+          Start {project.category === 'events' ? 'an' : 'a'} {discipline}{' '}
+          project <span aria-hidden>↗</span>
+        </Link>
+      </div>
+      {others.length > 0 && (
         <nav className="edition-more" aria-label="Related projects">
-          <small>More {project.category} work</small>
-          {others.map((p) => (
-            <Link key={p.slug} href={'/work/' + p.slug}>
-              {p.title} ↗
-            </Link>
-          ))}
+          <div>
+            <small>More {discipline}</small>
+            <Link href="/work">All work ↗</Link>
+          </div>
+          <div className="edition-sheet">
+            {others.map((p, i) => (
+              <Link key={p.slug} href={'/work/' + p.slug}>
+                <div>
+                  {p.cover_image ? (
+                    <Image
+                      src={p.cover_image}
+                      alt=""
+                      fill
+                      sizes="(max-width:680px) 78vw, 30vw"
+                    />
+                  ) : (
+                    <span>{p.title.slice(0, 1)}</span>
+                  )}
+                </div>
+                <span>
+                  <small>0{i + 1}</small>
+                  {p.title}
+                  <span aria-hidden>↗</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </nav>
       )}
       {nextProject && (

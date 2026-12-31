@@ -3,19 +3,20 @@
   border-color: #ffdfc940 !important;
 }
 .light .public-site:has(.studio) {
-  --bg: #fff4e7;
+  --bg: #fffbf4;
   --fg: #281321;
   --fg-muted: #64434a;
   --border: #40132940;
 }
 .light .public-site {
-  --day: #fff4e7;
+  --day-paper: #fffbf4;
   --dawn:
-    radial-gradient(ellipse at 80% 0%, #ffd2ac, transparent 55%), var(--day);
+    radial-gradient(ellipse 48vw 34vw at 100% 0%, #ffdbc3, transparent 90%),
+    var(--day-paper);
   --rust: #ac360e;
 }
 .light .np-dock nav {
-  background: #fff8efed;
+  background: #fffdf7ed;
   color: var(--np-plum);
   border-color: #54231c30;
 }
@@ -32,27 +33,34 @@
 .light .studio {
   --paper: #31131f;
   --pink: #7c271e;
-  --ink: #fff4e7;
+  --ink: #fffbf4;
 }
 .light .studio header {
-  background: linear-gradient(#fff1df, #ffc698);
+  background: linear-gradient(168deg, #fffcf5 24%, #fff1dc 65%, #ffccb0);
 }
 .light .studio header:before {
-  opacity: 0.32;
+  background: radial-gradient(
+    ellipse 48% 76% at 78% 52%,
+    #ff6e2a 2%,
+    #ffb35299 35%,
+    #ffbda43d 68%,
+    transparent
+  );
+  opacity: var(--day, 1);
 }
 .light .studio .copy h1 {
-  background-image: linear-gradient(120deg, #30101f 35%, #a73517 70%, #32101d);
+  background-image: linear-gradient(120deg, #220e1d 38%, #933219 84%, #cf4114);
 }
 .light .studio .twilight {
-  background: linear-gradient(#ffe0bf, #ff9353);
+  background: linear-gradient(#fff4db, #ffad6d);
 }
 .light .studio .midnight {
-  background: linear-gradient(#ffdfc6, #ffbc89);
+  background: linear-gradient(#fff4e0, #ffd3b6);
 }
 .light .studio #work,
 .light .studio .nightwork {
   --peach: #381427;
-  background: linear-gradient(#ffbc89, var(--day) 45%);
+  background: linear-gradient(#ffd3b6, var(--day-paper) 32%);
 }
 .light .studio .trace {
   color: #662334;
@@ -73,7 +81,7 @@
   background: var(--dawn);
   color: var(--np-plum);
   --hair: #7035214d;
-  --base: var(--day);
+  --base: var(--day-paper);
 }
 .light
   .public-site
@@ -90,7 +98,7 @@
     .entry-head p,
     .hang-tools button
   ) {
-  color: #512439;
+  color: #351c2b;
 }
 .light
   .public-site
@@ -109,10 +117,11 @@
 }
 .light .public-site .finale-sky {
   background:
-    radial-gradient(ellipse at 50% 110%, #ff7927, transparent 70%), var(--day);
+    radial-gradient(ellipse at 50% 110%, #ff7927, transparent 70%),
+    var(--day-paper);
 }
 .light [data-edition='studio'] {
-  --ground: #fff2e3;
+  --ground: #fffbf4;
   --ink: #361528;
   --tone: #ab3917;
 }
@@ -133,5 +142,103 @@
   }
   .np-dock .np-home img {
     max-width: 40px;
+  }
+}
+
+.light .public-site {
+  --bg: var(--day-paper);
+  --fg: #25121f;
+  --border: #44152638;
+  --fg-muted: #66424a;
+}
+.light .np-dock nav {
+  box-shadow:
+    0 8px 32px #71311314,
+    0 2px 5px #71311309;
+}
+.light .np-menu {
+  --border: #40132938;
+  --fg-muted: #6e2e24;
+  --np-peach: var(--rust);
+  background:
+    radial-gradient(ellipse at 95% 110%, #ff8044, transparent 52%),
+    var(--day-paper);
+  color: var(--np-plum);
+}
+.light .public-site .np-menu .np-signature,
+.light .np-menu header button:last-child {
+  color: var(--np-plum);
+}
+.light
+  .public-site
+  :is(
+    .voice-head,
+    .voice-head button,
+    .np-discipline,
+    .np-practice header a,
+    .w-all,
+    .ink-head,
+    .ink-story,
+    .ink-more
+  ) {
+  border-color: var(--border);
+}
+.light
+  .public-site
+  :is(.voice-head button, .np-practice header a, .w-all):is(
+    :hover,
+    :focus-visible
+  ) {
+  background: var(--np-plum);
+  color: var(--day-paper);
+}
+.light .public-site :is(.exhibit, .np-practice, .journal, .studies) {
+  background: var(--day-paper);
+}
+.light .public-site .np-voices {
+  background:
+    radial-gradient(ellipse at 4% 0, #ffd2ad, transparent 48%), var(--day-paper);
+}
+.light .np-why {
+  background: linear-gradient(125deg, #ffe7d0, #ffc8aa);
+}
+.light .public-site .voice-body blockquote {
+  color: #281220;
+}
+.light .public-site .np-light-window {
+  opacity: 0.54;
+}
+.light .svc-chapter:nth-of-type(even) {
+  background: #ffe6d5;
+  color: var(--np-plum);
+  --type: var(--np-plum);
+  --signal: var(--rust);
+  --line: var(--border);
+}
+.light .edition[data-edition='couture'] {
+  background:
+    radial-gradient(ellipse at 10% 0%, #ffe9ce, transparent 36%), #fcf6ef;
+}
+.light .edition-wash img {
+  opacity: 0.13;
+}
+.light .public-site .finale-sky {
+  background:
+    radial-gradient(
+      ellipse 65% 84% at 50% 108%,
+      #ff7133,
+      #ffbd79 43%,
+      transparent 94%
+    ),
+    linear-gradient(var(--day-paper), #ffdebd);
+}
+@media (max-width: 760px) {
+  .light .studio header:before {
+    background: radial-gradient(
+      ellipse 72% 40% at 50% 68%,
+      #ff7739,
+      #ffb34f77 46%,
+      transparent 92%
+    );
   }
 }
