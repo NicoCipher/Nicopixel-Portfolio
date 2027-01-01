@@ -1,6 +1,14 @@
 @font-face {
   font-display: swap;
   font-family: NPDisplay;
+  src: local('Impact'), local('Arial Narrow Bold'), local('Arial Bold');
+  size-adjust: 74%;
+  ascent-override: 112%;
+  descent-override: 20%;
+}
+@font-face {
+  font-display: swap;
+  font-family: NPDisplay;
   src: url(/brand/anton.woff2);
 }
 @font-face {

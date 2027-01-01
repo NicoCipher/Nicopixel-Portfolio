@@ -12,7 +12,7 @@ await mkdir(output, { recursive: true })
 
 // Published uploads use unique filenames. Ignore any other host or file type.
 async function prepare(url) {
-  const file = url.slice(base.length)
+  const file = url.split('/').pop()
   if (!/^[\w-]+\.(png|jpe?g|webp)$/i.test(file)) return
   const local = process.env.ARTWORK_SOURCE_DIR
   let buffer
@@ -38,7 +38,11 @@ async function prepare(url) {
       .webp({ quality: w < 828 ? 80 : 87 })
       .toFile(output + '/' + file + '-' + w + '.webp')
   }
-  manifest[url] = [...new Set(widths)]
+  manifest[url] = {
+    widths: [...new Set(widths)],
+    width: meta.autoOrient.width,
+    height: meta.autoOrient.height,
+  }
 }
 
 // Keep the existing remote image path available if storage is unavailable.
@@ -53,6 +57,17 @@ try {
   const queue = [
     ...new Set(data.flatMap((p) => [p.cover_image, ...(p.images || [])])),
   ].filter((url) => url?.startsWith(base))
+  const { data: portrait } = await client
+    .from('about_content')
+    .select('profile_image')
+    .maybeSingle()
+    .abortSignal(AbortSignal.timeout(10000))
+  if (
+    portrait?.profile_image?.startsWith(
+      origin + '/storage/v1/object/public/nicopixel/about/',
+    )
+  )
+    queue.push(portrait.profile_image)
   const total = queue.length
   async function worker() {
     while (queue.length) {

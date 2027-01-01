@@ -140,7 +140,7 @@ export default async function ServicesPage() {
               </details>
             )}
             {s.timeline && <p className="svc-time">Timeline · {s.timeline}</p>}
-            <Link href="/contact">
+            <Link href={'/contact?service=' + serviceCategory(s)}>
               Start a project <span>↗</span>
             </Link>
           </div>

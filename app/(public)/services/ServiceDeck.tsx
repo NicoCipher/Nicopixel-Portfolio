@@ -1,4 +1,5 @@
 'use client'
+import { useSwipe } from '@/components/ui/useSwipe'
 import { useAutoAdvance } from '@/components/ui/useAutoAdvance'
 import { useState } from 'react'
 import Image from '@/components/ui/Artwork'
@@ -58,6 +59,10 @@ export function ServiceDeck({
 }) {
   const [index, setIndex] = useState(0)
   const deck = useAutoAdvance(plates.length, index, 5000, setIndex)
+  const swipe = useSwipe((delta) => {
+    if (plates.length > 1)
+      setIndex((i) => (i + delta + plates.length) % plates.length)
+  })
   if (!plates.length)
     return events ? (
       <Poster />
@@ -71,7 +76,7 @@ export function ServiceDeck({
     setIndex((i) => (i + delta + plates.length) % plates.length)
   return (
     <figure ref={deck} className="svc-figure" aria-label={name + ' examples'}>
-      <div className="svc-stack">
+      <div className="svc-stack" {...swipe}>
         {Array.from({ length: Math.min(3, plates.length) }, (_, offset) => {
           const item = plates[(index + offset) % plates.length]
           return (
@@ -95,9 +100,7 @@ export function ServiceDeck({
         })}
       </div>
       <figcaption>
-        <Link href={'/work/' + current.slug}>
-          {current.title} ↗
-        </Link>
+        <Link href={'/work/' + current.slug}>{current.title} ↗</Link>
         {plates.length > 1 && (
           <div>
             <button

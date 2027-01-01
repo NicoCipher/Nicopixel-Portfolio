@@ -181,7 +181,7 @@ export default async function ProjectPage({
   }
 
   return (
-    <article className="edition" data-edition={edition}>
+    <article data-project={slug} className="edition" data-edition={edition}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
@@ -359,11 +359,17 @@ export default async function ProjectPage({
       {nextProject && (
         <Link
           className="edition-next"
+          data-project={nextProject.slug}
           data-edition={direction(nextProject.slug)}
           href={'/work/' + nextProject.slug}
         >
           {nextProject.cover_image && (
-            <Image src={nextProject.cover_image} alt="" fill sizes="32vw" />
+            <Image
+              src={nextProject.cover_image}
+              alt=""
+              fill
+              sizes="(max-width:760px) 100vw, 32vw"
+            />
           )}
           <div>
             <small>Next project</small>

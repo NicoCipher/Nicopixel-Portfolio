@@ -1,5 +1,5 @@
 'use client'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import { useState } from 'react'
 
 export function Portrait({ src }: { src: string }) {

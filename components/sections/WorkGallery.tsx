@@ -1,6 +1,7 @@
 'use client'
+import { useSwipe } from '@/components/ui/useSwipe'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import Image from '@/components/ui/Artwork'
 import type { ImageProps } from 'next/image'
@@ -29,6 +30,17 @@ type Piece = Pick<
 type Frame = { project: Piece; src: string; position: number; total: number }
 
 // Lead with the campaign, then show the mark and its physical application.
+const printImages: Record<string, number> = {
+  'ephanie-couture-brand-identity': 1,
+  'kemora-logo': 3,
+}
+function matches(p: Piece, cat: 'all' | Category) {
+  return (
+    cat === 'all' ||
+    p.category === cat ||
+    (cat === 'print' && !!p.images?.[printImages[p.slug]])
+  )
+}
 const hangingOrder: Record<string, number[]> = {
   'ephanie-couture-brand-identity': [0, 2, 1, 4],
   'kemora-logo': [3, 0, 1, 2],
@@ -86,11 +98,11 @@ function Viewer({
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [index, setIndex] = useState(start)
-  const touch = useRef<number | null>(null)
   const item = frames[index]
   const move = (delta: number) => {
     setIndex((i) => (i + delta + frames.length) % frames.length)
   }
+  const swipe = useSwipe(move)
   useEffect(() => {
     const node = dialog.current!
     node.showModal()
@@ -125,18 +137,7 @@ function Viewer({
           ×
         </button>
       </div>
-      <div
-        className="art-screen"
-        onTouchStart={(e) => {
-          touch.current = e.touches.length === 1 ? e.touches[0].clientX : null
-        }}
-        onTouchEnd={(e) => {
-          if (touch.current === null) return
-          const distance = touch.current - e.changedTouches[0].clientX
-          if (Math.abs(distance) > 48) move(distance > 0 ? 1 : -1)
-          touch.current = null
-        }}
-      >
+      <div className="art-screen" {...swipe}>
         <GalleryImage
           key={index}
           src={item.src}
@@ -182,70 +183,109 @@ function Viewer({
   )
 }
 
+// Keep the gallery prerendered. Restore the local filter when returning via Back.
+function subscribeFilters(update: () => void) {
+  window.addEventListener('popstate', update)
+  window.addEventListener('gallery-filter', update)
+  return () => {
+    window.removeEventListener('popstate', update)
+    window.removeEventListener('gallery-filter', update)
+  }
+}
 export function WorkGallery({ projects }: { projects: Piece[] }) {
-  const [active, setActive] = useState<'all' | Category>('all')
-  const [grid, setGrid] = useState(false)
+  const query = useSyncExternalStore(
+    subscribeFilters,
+    () => location.search,
+    () => '',
+  )
+  const params = new URLSearchParams(query)
+  const active =
+    categories.find(
+      (c) =>
+        params.get('category') === c && projects.some((p) => matches(p, c)),
+    ) ?? 'all'
+  const grid = params.get('view') === 'grid'
+  function filter(cat: typeof active, tiles: boolean) {
+    const url = new URL(location.href)
+    if (cat === 'all') url.searchParams.delete('category')
+    else url.searchParams.set('category', cat)
+    if (tiles) url.searchParams.set('view', 'grid')
+    else url.searchParams.delete('view')
+    window.history.replaceState(null, '', url)
+    window.dispatchEvent(new Event('gallery-filter'))
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   const [start, setStart] = useState<number | null>(null)
   const entries = projects
-    .filter((p) => active === 'all' || p.category === active)
-    .map((project) => ({ project, art: arrange(project) }))
+    .filter((p) => matches(p, active))
+    .map((project) => {
+      const art = arrange(project)
+      if (active === 'print') {
+        const application = project.images?.[printImages[project.slug]]
+        art.sort(
+          (a, b) =>
+            Number(b.src === application) - Number(a.src === application),
+        )
+        art.forEach((frame, i) => {
+          frame.position = i + 1
+        })
+      }
+      return { project, art }
+    })
   const frames = entries.flatMap((entry) => entry.art)
 
   return (
-    <section className="exhibit">
+    <section className="exhibit" data-layout={grid ? 'grid' : 'showcase'}>
       <header>
         <h1 aria-label="Work">
           W<Aperture />
           RK
         </h1>
-        <div className="hang-options">
-          <div className="hang-tools">
-            <div role="group" aria-label="Filter projects">
-              {categories.map((cat) => {
-                const count =
-                  cat === 'all'
-                    ? projects.length
-                    : projects.filter((p) => p.category === cat).length
-                return (
-                  <button
-                    key={cat}
-                    disabled={!count}
-                    aria-pressed={active === cat}
-                    onClick={() => setActive(cat)}
-                  >
-                    {cat}
-                    <sup>{number(count)}</sup>
-                  </button>
-                )
-              })}
-            </div>
-            <div role="group" aria-label="Gallery layout">
-              {[false, true].map((mode) => (
+      </header>
+      <div className="hang-options">
+        <div className="hang-tools">
+          <div role="group" aria-label="Filter projects">
+            {categories.map((cat) => {
+              const count =
+                cat === 'all'
+                  ? projects.length
+                  : projects.filter((p) => matches(p, cat)).length
+              if (!count) return null
+              return (
                 <button
-                  key={String(mode)}
-                  aria-pressed={grid === mode}
-                  onClick={() => setGrid(mode)}
+                  key={cat}
+
+                  aria-pressed={active === cat}
+                  onClick={() => filter(cat, grid)}
                 >
-                  <svg
-                    viewBox="0 0 16 16"
-                    aria-hidden="true"
-                    fill="currentColor"
-                  >
-                    <path
-                      d={
-                        mode
-                          ? 'M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z'
-                          : 'M0 0h9v16H0zM11 0h5v7h-5zM11 9h5v7h-5z'
-                      }
-                    />
-                  </svg>
-                  {mode ? 'Grid' : 'Showcase'}
+                  {cat}
+                  <sup>{number(count)}</sup>
                 </button>
-              ))}
-            </div>
+              )
+            })}
+          </div>
+          <div role="group" aria-label="Gallery layout">
+            {[false, true].map((mode) => (
+              <button
+                key={String(mode)}
+                aria-pressed={grid === mode}
+                onClick={() => filter(active, mode)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+                  <path
+                    d={
+                      mode
+                        ? 'M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z'
+                        : 'M0 0h9v16H0zM11 0h5v7h-5zM11 9h5v7h-5z'
+                    }
+                  />
+                </svg>
+                {mode ? 'Grid' : 'Showcase'}
+              </button>
+            ))}
           </div>
         </div>
-      </header>
+      </div>
       <div
         key={active + String(grid)}
         className={grid ? 'hang-grid' : 'hang-show'}
@@ -263,9 +303,11 @@ export function WorkGallery({ projects }: { projects: Piece[] }) {
                 <h2>{project.title}</h2>
                 <span className="hang-rule" />
                 <small>
-                  {project.category === 'brand'
-                    ? 'Brand identity'
-                    : project.category}
+                  {active === 'print'
+                    ? 'Print & collateral'
+                    : project.category === 'brand'
+                      ? 'Brand identity'
+                      : project.category}
                 </small>
                 <span className="hang-arrow" aria-hidden="true">
                   ↗

@@ -34,15 +34,18 @@ export default async function CaseStudiesPage() {
           Studies
         </h1>
         {!!studies.length && (
-          <nav aria-label="Case study index">
-            {studies.map((s, i) => (
-              <a key={s.id} href={'#' + s.slug}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                {s.title}
-                <span>↓</span>
-              </a>
-            ))}
-          </nav>
+          <details className="case-index">
+            <summary>Browse case studies ({studies.length})</summary>
+            <nav aria-label="Case study index">
+              {studies.map((s, i) => (
+                <a key={s.id} href={'#' + s.slug}>
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  {s.title}
+                  <span>↓</span>
+                </a>
+              ))}
+            </nav>
+          </details>
         )}
       </header>
       {studies.length ? (

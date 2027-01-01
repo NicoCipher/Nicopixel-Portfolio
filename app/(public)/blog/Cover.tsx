@@ -46,11 +46,20 @@ export function Cover({
   priority?: boolean
 }) {
   const id = useId()
-  const business = post.category === 'business'
-  const event = post.category === 'events'
+  const business =
+    post.category === 'business' ||
+    post.slug === 'logo-design-pricing-lagos-what-to-expect'
+  const event =
+    post.category === 'events' ||
+    post.slug === 'designing-for-events-what-people-forget'
+  const editorial = [
+    'what-makes-a-strong-brand-identity-in-nigeria',
+    'logo-design-pricing-lagos-what-to-expect',
+    'designing-for-events-what-people-forget',
+  ].includes(post.slug)
   return (
     <div className="ink-cover" aria-hidden="true">
-      {post.cover_image ? (
+      {post.cover_image && !editorial ? (
         <Image
           src={post.cover_image}
           fill

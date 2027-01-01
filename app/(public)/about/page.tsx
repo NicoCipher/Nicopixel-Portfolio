@@ -20,6 +20,7 @@ export default async function AboutPage() {
     { data: about },
     { data: settingsRows },
     { data: milestones },
+    { data: practice },
     { data: example },
   ] = await Promise.all([
     supabase.from('about_content').select('*').single(),
@@ -30,6 +31,12 @@ export default async function AboutPage() {
       .eq('active', true)
       .order('sort_year', { ascending: false })
       .order('sort_order', { ascending: true }),
+    supabase
+      .from('projects')
+      .select('title,slug,cover_image,created_at')
+      .eq('published', true)
+      .not('cover_image', 'is', null)
+      .order('created_at', { ascending: false }),
     supabase
       .from('projects')
       .select('title,slug,cover_image,images')
@@ -200,6 +207,31 @@ export default async function AboutPage() {
                   <h3>{m.title}</h3>
                   <strong>{m.subtitle}</strong>
                   <p>{m.description}</p>
+                  {/nicopixel/i.test(m.subtitle || '') && (
+                    <div className="to-archive">
+                      {practice
+                        ?.filter((p) => {
+                          const year = Number(p.created_at.slice(0, 4))
+                          const years = m.date_range.match(/\d{4}/g)
+                          return (
+                            years &&
+                            year >= Number(years[0]) &&
+                            year <= Number(years[1] || new Date().getFullYear())
+                          )
+                        })
+                        .slice(0, 3)
+                        .map((p) => (
+                          <Link key={p.slug} href={'/work/' + p.slug}>
+                            <Image
+                              alt={p.title}
+                              src={p.cover_image}
+                              fill
+                              sizes="(max-width:760px) 28vw, 14vw"
+                            />
+                          </Link>
+                        ))}
+                    </div>
+                  )}
                 </article>
               ))}
           </div>

@@ -1,4 +1,5 @@
 'use client'
+import { useSwipe } from '@/components/ui/useSwipe'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Image, { artworkSources } from '@/components/ui/Artwork'
 export function ProjectGallery({
@@ -13,7 +14,6 @@ export function ProjectGallery({
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
-  const touch = useRef<number | null>(null)
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   const close = useCallback(() => {
@@ -31,6 +31,7 @@ export function ProjectGallery({
     )
   }, [images.length])
 
+  const swipe = useSwipe((delta) => (delta > 0 ? next() : prev()))
   const openAt = (i: number, e: React.MouseEvent<HTMLButtonElement>) => {
     lastTriggerRef.current = e.currentTarget
     setActiveIndex(i)
@@ -146,16 +147,7 @@ export function ProjectGallery({
 
           <div
             className="pg-stage"
-            onTouchStart={(e) => {
-              touch.current =
-                e.touches.length === 1 ? e.touches[0].clientX : null
-            }}
-            onTouchEnd={(e) => {
-              if (touch.current === null) return
-              const distance = touch.current - e.changedTouches[0].clientX
-              if (Math.abs(distance) > 55) (distance > 0 ? next : prev)()
-              touch.current = null
-            }}
+            {...swipe}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="pg-stage-img-wrap">

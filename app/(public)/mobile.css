@@ -1,0 +1,439 @@
+.post-fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.post-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  scroll-margin-top: calc(var(--dock) + 24px);
+  font:
+    12px NPMono,
+    monospace;
+  text-transform: uppercase;
+}
+.post-step button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.to-archive {
+  display: flex;
+  gap: 8px;
+  grid-column: 1/-1;
+}
+.to-archive a {
+  position: relative;
+  width: 31%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.to-archive img {
+  object-fit: cover;
+}
+.np-why header:has(.why-demo) {
+  padding-bottom: 32px;
+}
+.why-demo {
+  display: block;
+  margin: 28px 0 0;
+  max-width: 490px;
+  color: inherit;
+  text-decoration: none;
+}
+.why-demo > div {
+  position: relative;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+}
+.why-demo img {
+  object-fit: cover;
+}
+.why-demo span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 23%;
+  aspect-ratio: 1;
+  box-shadow: 0 6px 18px #1c0e1940;
+}
+.why-demo small {
+  font:
+    12px NPMono,
+    monospace;
+  display: block;
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+.np-why li > div {
+  flex: 1;
+}
+.np-why h3 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  letter-spacing: inherit;
+  min-height: 44px;
+  gap: 16px;
+  cursor: pointer;
+  padding: 0;
+}
+.np-why h3 button span {
+  font: 24px NPMono;
+}
+.np-why li[data-current='false'] h3 {
+  opacity: 0.76;
+}
+.voice-body figcaption .client-mark {
+  margin: 0 10px 0 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.voice-body figcaption .client-mark:before {
+  display: none;
+}
+.client-mark img {
+  object-fit: cover;
+}
+.case-index {
+  width: 32%;
+}
+.case-index summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-block: 1px solid currentColor;
+  font: 13px NPMono;
+  text-transform: uppercase;
+}
+.case-index summary:after {
+  content: '+';
+  font-size: 22px;
+}
+.case-index[open] summary:after {
+  content: '−';
+}
+.studies header .case-index nav {
+  max-height: none;
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+}
+.studies .study-chapters button {
+  min-height: 44px;
+}
+.study,
+.svc-stack,
+.voice-body,
+.why-demo,
+.art-screen,
+.pg-stage-img-wrap {
+  touch-action: pan-y pinch-zoom;
+}
+.public-site .legal-body :is(p, li) {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.65;
+}
+.public-site .legal-body h2 {
+  margin-top: 2em;
+  text-wrap: balance;
+}
+.public-site .legal-body a {
+  overflow-wrap: anywhere;
+}
+.public-site .proofs header > a,
+.public-site .edition-more > div:first-child > a,
+.public-site .study-bottom > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 971px) {
+  .public-site .exhibit {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .exhibit .hang-options {
+    align-self: end;
+    padding-bottom: 3vw;
+  }
+  .exhibit :is(.hang-show, .hang-grid) {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+}
+@media (max-width: 970px) {
+  .case-index {
+    width: 100%;
+  }
+  .exhibit .hang-options {
+    position: sticky;
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    top: var(--dock);
+    z-index: 10;
+    background: var(--base);
+    padding-block: 5px;
+    margin-bottom: 12px;
+    box-shadow: 0 -22px 0 var(--base);
+  }
+  .light .exhibit .hang-options {
+    background: var(--day-paper);
+    box-shadow: 0 -22px 0 var(--day-paper);
+  }
+  .exhibit .hang-tools {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .public-site .finale-directory a,
+  .finale-legal a,
+  .np-menu footer a,
+  .public-site .w-all,
+  .public-site .hang-foot a,
+  .public-site .hang-foot button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .public-site .finale-directory nav,
+  .public-site .finale-directory div {
+    row-gap: 0;
+  }
+  .public-site .hang-tools > div {
+    gap: clamp(4px, 2.2vw, 12px);
+  }
+  .public-site .hang-tools > div + div {
+    gap: 0;
+  }
+  .public-site .hang-tools button {
+    min-width: 40px;
+    justify-content: center;
+  }
+  .public-site .hang-frame span {
+    opacity: 1;
+  }
+  .hang-show .hang-wall {
+    margin-inline: calc(-1 * var(--edge));
+    width: calc(100% + 2 * var(--edge));
+  }
+  .public-site
+    .studio
+    .w-piece[data-project='ephanie-couture-brand-identity']
+    .w-art {
+    margin-inline: -5vw;
+    aspect-ratio: 1.25;
+    height: auto;
+  }
+  .public-site .studio .w-piece[data-project='kemora-logo'] .w-art {
+    aspect-ratio: 1;
+    height: auto;
+  }
+  .public-site .studio .w-piece[data-project='edi-s-elegance'] .w-art {
+    aspect-ratio: 1.28;
+    height: auto;
+  }
+  .public-site .edition .edition-next:has(img) {
+    grid-template-columns: 1fr auto;
+    padding: 0 0 16px;
+    gap: 12px;
+  }
+  .public-site .edition .edition-next img {
+    grid-column: 1/-1;
+    max-height: none;
+    height: 63vw !important;
+    object-position: center;
+  }
+  .public-site .edition .edition-next:has(img) div {
+    grid-column: 1;
+    padding-left: var(--pad);
+  }
+  .public-site .edition .edition-next span {
+    margin-right: var(--pad);
+  }
+  .public-site .edition .edition-next h2 {
+    font-size: 10vw;
+  }
+  .public-site .np-why li {
+    padding: 13px 0;
+  }
+  .public-site .np-why li > span {
+    padding-top: 12px;
+  }
+  .public-site .np-why header:has(.why-demo) {
+    padding-bottom: 22px;
+  }
+  .public-site .np-why h3 {
+    font-size: clamp(19px, 5.55vw, 25px);
+  }
+}
+.np-flight {
+  position: fixed;
+  z-index: 99;
+  pointer-events: none;
+}
+.np-flight img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.np-flight i {
+  position: absolute;
+  background: #ff5827;
+  width: 11px;
+  aspect-ratio: 1;
+  top: 0;
+  left: 0;
+  animation: edge-trace 0.4s ease both;
+}
+.np-flight i:nth-of-type(2) {
+  top: 100%;
+  animation-direction: reverse;
+}
+.np-flight i:nth-of-type(3) {
+  top: 100%;
+  animation-delay: 0.05s;
+}
+.np-flight i:nth-of-type(4) {
+  animation-delay: 0.05s;
+  background: #ffb196;
+}
+.np-flight i:nth-of-type(5) {
+  top: 100%;
+  animation-delay: 0.09s;
+  background: #ffb196;
+}
+@keyframes edge-trace {
+  from {
+    left: 0;
+  }
+  to {
+    left: 98%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .why-demo > div {
+    animation: why-in 0.32s ease-out;
+  }
+  @keyframes why-in {
+    from {
+      clip-path: inset(0 12% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+.why-inline {
+  display: none;
+}
+.why-demo[data-sample='showskillz'] > div:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#fff4 1px, transparent 1px),
+    linear-gradient(90deg, #fff4 1px, transparent 1px);
+  background-size: 12.5% 20%;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .why-demo[data-sample='showskillz'] > div:after {
+    animation: grid-proof 2.4s ease-out;
+  }
+  @keyframes grid-proof {
+    0%,
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .np-why .why-wide {
+    display: none;
+  }
+  .np-why .why-inline {
+    display: block;
+  }
+  .np-why .why-inline .why-demo {
+    margin: 16px 0 8px;
+  }
+  .np-why .why-inline small {
+    display: block;
+    line-height: 1.4;
+  }
+  .public-site .np-why li {
+    scroll-margin-top: calc(var(--dock) + 12px);
+  }
+  .public-site .np-why ol {
+    overflow-anchor: none;
+  }
+  .public-site .studio .w-art {
+    isolation: isolate;
+  }
+  .public-site .proof img:not([width]) {
+    aspect-ratio: auto 1;
+  }
+  .public-site .edition .proof span {
+    width: 44px;
+    height: 44px;
+  }
+  .public-site .np-dock .np-home,
+  .public-site .np-dock .np-hire {
+    min-height: 44px;
+  }
+  .public-site .np-dock .np-home {
+    min-width: 40px;
+  }
+  .public-site .finale-legal {
+    flex-wrap: wrap;
+  }
+}
+.dark [data-project='zafya'][data-edition] {
+  --ground: #0d1b36;
+  --tone: #bcd9ff;
+  --ink: #f2f5ff;
+}
+.dark [data-project='enitan-footwears'][data-edition] {
+  --ground: #211b14;
+  --tone: #e6bf76;
+  --ink: #ffedca;
+}
+.dark [data-project='divine-gift-beauty-salon'][data-edition] {
+  --ground: #291424;
+  --tone: #ffbdda;
+  --ink: #ffebf7;
+}
+.light [data-project='zafya'][data-edition] {
+  --ground: #edf4ff;
+  --tone: #245395;
+  --ink: #112449;
+}
+.light [data-project='enitan-footwears'][data-edition] {
+  --ground: #fff5dc;
+  --tone: #714810;
+  --ink: #2b1c0e;
+}
+.light [data-project='divine-gift-beauty-salon'][data-edition] {
+  --ground: #ffeef5;
+  --tone: #82315d;
+  --ink: #34162a;
+}

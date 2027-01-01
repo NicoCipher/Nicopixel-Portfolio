@@ -36,7 +36,7 @@ export default async function HomePage() {
       .order('sort_order'),
     supabase
       .from('projects')
-      .select('slug,category,cover_image,images')
+      .select('slug,title,category,cover_image,images')
       .eq('published', true)
       .order('sort_order'),
   ])
@@ -83,6 +83,7 @@ export default async function HomePage() {
       />
 
       <StudioStory
+        samples={samples ?? []}
         title={s.why_title || 'Design that works'}
         subtitle={s.why_subtitle || 'as hard as you do.'}
         reasons={whyItems ?? []}

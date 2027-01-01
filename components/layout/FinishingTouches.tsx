@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import './finishing.css'
+import { projectMotion, rememberArtwork } from './projectMotion'
 
 const artwork =
   '.w-art, .edition-sheet a > div, .svc-sheet.sheet-0, .hang-frame, .proof'
@@ -15,7 +16,9 @@ export function FinishingTouches() {
 
   useLayoutEffect(() => {
     if (previous.current === path) return
+    const cleanup = projectMotion(previous.current, path)
     previous.current = path
+    if (cleanup) return cleanup
     if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches)
       return
     const strips = Array.from(curtain.current!.children)
@@ -65,6 +68,10 @@ export function FinishingTouches() {
     }
     const controller = new AbortController()
     const options = { signal: controller.signal }
+    document.addEventListener('click', rememberArtwork, {
+      ...options,
+      capture: true,
+    })
     document.addEventListener('pointermove', move, options)
     document.addEventListener('pointerdown', hide, options)
     document.addEventListener('pointerleave', hide, options)

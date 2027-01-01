@@ -1,4 +1,5 @@
 'use client'
+import { useSwipe } from '@/components/ui/useSwipe'
 
 import Image from '@/components/ui/Artwork'
 import Link from 'next/link'
@@ -49,6 +50,9 @@ export function Spread({ study, index }: { study: Study; index: number }) {
         study.cover_image,
     }))
     .filter((ch) => ch.text?.trim())
+  const swipe = useSwipe((delta) =>
+    setActive((i) => Math.max(0, Math.min(i + delta, chapters.length - 1))),
+  )
   const page = chapters[active] ?? {
     label: 'Overview',
     text: study.description,
@@ -58,6 +62,7 @@ export function Spread({ study, index }: { study: Study; index: number }) {
   return (
     <article
       className="study"
+      {...swipe}
       id={study.slug}
       aria-label={title}
       data-project={study.slug}

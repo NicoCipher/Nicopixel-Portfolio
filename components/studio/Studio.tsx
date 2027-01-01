@@ -133,11 +133,18 @@ export function Studio({ projects, title, description, eyebrow }: Props) {
         <div className="w-strip">
           <Trail name="crop" />
           {projects.map((project, i) => {
-            const cover = project.cover_image || project.images?.[0]
+            const lead =
+              project.slug === 'ephanie-couture-brand-identity'
+                ? project.images?.[0]
+                : project.slug === 'kemora-logo'
+                  ? project.images?.[3]
+                  : null
+            const cover = lead || project.cover_image || project.images?.[0]
             const detail = project.images?.find((src) => src !== cover)
             return (
               <Link
                 className="w-piece"
+                data-project={project.slug}
                 href={'/work/' + project.slug}
                 key={project.id}
               >

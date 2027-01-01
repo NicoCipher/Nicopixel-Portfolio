@@ -1,4 +1,5 @@
 import { serviceCategory } from '@/lib/serviceCategory'
+import { AnimatedStat } from '@/components/ui/AnimatedStat'
 import Image from '@/components/ui/Artwork'
 import Link from 'next/link'
 import type { Project } from '@/types'
@@ -137,7 +138,12 @@ export function Practice({ stats, services, projects, samples }: Props) {
               <div key={i}>
                 <dt>{label}</dt>
                 <dd>
-                  <span style={{ animationDelay: i * 75 + 'ms' }}>{num}</span>
+                  <AnimatedStat
+                    value={num}
+                    label=""
+                    numClass="np-tally"
+                    startDelay={i * 90}
+                  />
                 </dd>
               </div>
             ))}
