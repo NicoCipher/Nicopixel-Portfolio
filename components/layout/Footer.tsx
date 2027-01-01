@@ -1,7 +1,40 @@
 'use client'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import './finale.css'
 import { usePathname } from 'next/navigation'
+
+const lagosTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Lagos',
+  hourCycle: 'h23',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+function LagosClock() {
+  const [time, setTime] = useState('')
+  useEffect(() => {
+    let timer: number
+    const tick = () => {
+      window.clearTimeout(timer)
+      if (document.hidden) return
+      setTime(lagosTime.format(new Date()))
+      timer = window.setTimeout(tick, 1000 - (Date.now() % 1000))
+    }
+    tick()
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [])
+  return (
+    <span className="finale-clock" title="Local time in Lagos">
+      {time || '--:--:--'} WAT
+    </span>
+  )
+}
 
 export function Footer({
   settings,
@@ -34,6 +67,7 @@ export function Footer({
         <div className="finale-location">
           <i aria-hidden="true" />
           {settings?.contact_location || 'Lagos, Nigeria'}
+          <LagosClock />
         </div>
         <div className="finale-invite">
           {contact ? (

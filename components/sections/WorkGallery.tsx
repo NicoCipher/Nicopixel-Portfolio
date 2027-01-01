@@ -2,8 +2,23 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
+import type { ImageProps } from 'next/image'
 import type { Project, Category } from '@/types'
+
+// Retry the original artwork once if the image optimiser times out.
+function GalleryImage({ src, alt, ...props }: ImageProps) {
+  const [failed, setFailed] = useState<ImageProps['src']>()
+  return (
+    <Image
+      {...props}
+      src={src}
+      alt={alt}
+      unoptimized={failed === src}
+      onError={failed === src ? undefined : () => setFailed(src)}
+    />
+  )
+}
 
 const categories = ['all', 'brand', 'events', 'print'] as const
 const number = (n: number) => String(n).padStart(2, '0')
@@ -122,7 +137,7 @@ function Viewer({
           touch.current = null
         }}
       >
-        <Image
+        <GalleryImage
           key={index}
           src={item.src}
           alt={item.project.title + ' artwork ' + item.position}
@@ -159,7 +174,7 @@ function Viewer({
               setIndex(i)
             }}
           >
-            <Image src={f.src} fill sizes="64px" alt="" />
+            <GalleryImage src={f.src} fill sizes="64px" alt="" />
           </button>
         ))}
       </div>
@@ -267,7 +282,7 @@ export function WorkGallery({ projects }: { projects: Piece[] }) {
                     }
                     onClick={() => setStart(frames.indexOf(frame))}
                   >
-                    <Image
+                    <GalleryImage
                       src={frame.src}
                       alt={project.title + ' ' + frame.position}
                       fill

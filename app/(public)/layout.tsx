@@ -1,5 +1,6 @@
 import './identity.css'
 import './daylight.css'
+import { FinishingTouches } from '@/components/layout/FinishingTouches'
 import { Navbar } from '@/components/layout/Navbar'
 import { PageTracker } from '@/components/ui/PageTracker'
 import { Footer } from '@/components/layout/Footer'
@@ -18,6 +19,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <a href="#main-content" className="skip-to-content">Skip to content</a>
       <Navbar settings={settings} />
       <PageTracker />
+      <FinishingTouches />
       <main id="main-content" style={{ overflowX: 'hidden', maxWidth: '100vw' }}>
         {children}
       </main>

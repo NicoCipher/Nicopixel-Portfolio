@@ -1,6 +1,5 @@
 'use client'
 import { useEffect, useRef } from 'react'
-import { mountAfterglow } from './afterglow'
 import { mountStudio } from './sunset'
 
 export function Motion() {
@@ -8,12 +7,7 @@ export function Motion() {
   useEffect(() => {
     const root = layer.current?.parentElement
     if (!root) return
-    const stopStudio = mountStudio(root)
-    const stopGlow = mountAfterglow(root)
-    return () => {
-      stopGlow?.()
-      stopStudio()
-    }
+    return mountStudio(root)
   }, [])
   return (
     <div ref={layer} id="transfer" aria-hidden="true">

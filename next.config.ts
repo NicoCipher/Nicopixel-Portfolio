@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+import { existsSync, readFileSync } from 'node:fs'
+
 const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_ARTWORK: existsSync('.artwork.json') ? readFileSync('.artwork.json', 'utf8') : '{}',
+  },
   images: {
     remotePatterns: [
       {
@@ -45,6 +50,10 @@ const nextConfig: NextConfig = {
             ].join('; '),
           },
         ],
+      },
+      {
+        source: '/artwork/:file*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
       },
       {
         // Stricter caching for admin — never cache admin pages

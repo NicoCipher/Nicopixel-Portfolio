@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import Image from 'next/image'
+import Image, { artworkSources } from '@/components/ui/Artwork'
 export function ProjectGallery({
   images,
   title,
@@ -88,7 +88,8 @@ export function ProjectGallery({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={img}
+              {...artworkSources(img)}
+              sizes="(max-width: 760px) 94vw, 70vw"
               alt={`${title} ${i + 1}`}
               loading={i === 0 ? 'eager' : 'lazy'}
             />

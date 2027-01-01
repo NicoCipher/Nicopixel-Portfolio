@@ -288,3 +288,13 @@
     left: -16%;
   }
 }
+
+.finale-location {
+  flex-wrap: wrap;
+}
+.finale-clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-left: 1px solid var(--np-orange);
+  padding-left: 12px;
+}

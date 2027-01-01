@@ -1,7 +1,7 @@
 'use client'
 import { useAutoAdvance } from '@/components/ui/useAutoAdvance'
 import { useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import Link from 'next/link'
 
 export type Plate = { src: string; title: string; slug: string }

@@ -202,9 +202,6 @@
 .light .public-site .voice-body blockquote {
   color: #281220;
 }
-.light .public-site .np-light-window {
-  opacity: 0.54;
-}
 .light .svc-chapter:nth-of-type(even) {
   background: #ffe6d5;
   color: var(--np-plum);

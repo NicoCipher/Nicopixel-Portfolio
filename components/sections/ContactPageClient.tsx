@@ -1,6 +1,6 @@
 'use client'
 import { useState, Suspense, useSyncExternalStore } from 'react'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import { useSearchParams } from 'next/navigation'
 import { BookingEmbed } from '@/components/sections/BookingEmbed'
 import './postcard.css'

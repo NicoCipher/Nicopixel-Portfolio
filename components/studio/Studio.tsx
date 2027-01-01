@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import type { Project } from '@/types'
 import { Motion } from './Motion'
 import './studio.css'

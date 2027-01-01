@@ -1,6 +1,6 @@
 import { createPublicClient } from '@/lib/supabase/static'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ProjectGallery } from '@/components/sections/ProjectGallery'

@@ -1,0 +1,81 @@
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { createClient } from '@supabase/supabase-js'
+import sharp from 'sharp'
+
+if (existsSync('.env.local')) process.loadEnvFile('.env.local')
+const origin = process.env.NEXT_PUBLIC_SUPABASE_URL
+const base = origin + '/storage/v1/object/public/nicopixel/projects/'
+const output = 'public/artwork'
+const manifest = {}
+await mkdir(output, { recursive: true })
+
+// Published uploads use unique filenames. Ignore any other host or file type.
+async function prepare(url) {
+  const file = url.slice(base.length)
+  if (!/^[\w-]+\.(png|jpe?g|webp)$/i.test(file)) return
+  const local = process.env.ARTWORK_SOURCE_DIR
+  let buffer
+  if (local && existsSync(local + '/' + file)) {
+    buffer = await readFile(local + '/' + file)
+  } else {
+    const response = await fetch(url, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(45000),
+    })
+    if (!response.ok) throw new Error('HTTP ' + response.status)
+    buffer = Buffer.from(await response.arrayBuffer())
+  }
+  const image = sharp(buffer).rotate()
+  const meta = await image.metadata()
+  if (meta.pages > 1) return
+  const width = Math.min(meta.autoOrient.width, 1920)
+  const widths = [160, 480, 828, 1200, width].filter((w) => w <= width)
+  for (const w of new Set(widths)) {
+    await image
+      .clone()
+      .resize({ width: w })
+      .webp({ quality: w < 828 ? 80 : 87 })
+      .toFile(output + '/' + file + '-' + w + '.webp')
+  }
+  manifest[url] = [...new Set(widths)]
+}
+
+// Keep the existing remote image path available if storage is unavailable.
+try {
+  const client = createClient(origin, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  const { data, error } = await client
+    .from('projects')
+    .select('cover_image,images')
+    .eq('published', true)
+    .abortSignal(AbortSignal.timeout(15000))
+  if (error) throw error
+  const queue = [
+    ...new Set(data.flatMap((p) => [p.cover_image, ...(p.images || [])])),
+  ].filter((url) => url?.startsWith(base))
+  const total = queue.length
+  async function worker() {
+    while (queue.length) {
+      const url = queue.pop()
+      try {
+        await prepare(url)
+      } catch (err) {
+        console.warn(
+          'Using remote artwork:',
+          url.slice(base.length),
+          err.message,
+        )
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  console.log(
+    'Prepared WebP artwork:',
+    Object.keys(manifest).length,
+    'of',
+    total,
+  )
+} catch (err) {
+  console.warn('Using remote artwork:', err.message)
+}
+await writeFile('.artwork.json', JSON.stringify(manifest))

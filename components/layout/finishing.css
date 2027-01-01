@@ -1,0 +1,96 @@
+.np-curtain,
+.np-badge {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.np-curtain {
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  overflow: hidden;
+}
+.np-curtain i {
+  flex: 1;
+  margin-right: -1px;
+  transform: translateY(-101%);
+  background: var(--bg);
+  border-bottom: min(6.25vw, 8vh) solid var(--np-orange);
+}
+.dark .np-curtain i {
+  background: var(--np-plum);
+}
+.np-curtain i:nth-child(3n) {
+  border-color: var(--np-peach);
+}
+.np-badge {
+  z-index: 120;
+  background: var(--np-orange);
+  color: var(--np-plum);
+  width: 78px;
+  text-align: center;
+  font:
+    500 12px/32px NPMono,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  clip-path: polygon(
+    4px 0,
+    100% 0,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    0 100%,
+    0 4px,
+    4px 4px
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .public-site
+    :is(
+      .w-art,
+      .edition-sheet a > div,
+      .svc-sheet.sheet-0,
+      .hang-frame,
+      .proof
+    ) {
+    cursor:
+      url('/brand/pixel-pointer.svg') 2 2,
+      pointer;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-curtain,
+  .np-badge {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and
+    (animation-range: entry 0% entry 28%) {
+    .public-site
+      :is(
+        .w-art,
+        .hang-grid .hang-frame,
+        .hang-show .hang-frame:first-child,
+        .proof,
+        .edition-sheet a > div
+      )
+      > img {
+      animation-name: np-develop;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+@keyframes np-develop {
+  from {
+    clip-path: inset(0 7% 0 7%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

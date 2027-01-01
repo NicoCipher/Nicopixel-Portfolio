@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/ui/Artwork'
 import { createPublicClient } from '@/lib/supabase/static'
 import Link from 'next/link'
 import { Portrait } from './Portrait'
