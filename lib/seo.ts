@@ -15,7 +15,9 @@ export function createSocialMetadata({
   image?: string
 }): Metadata {
   const url = new URL(path, SITE_URL).toString()
-  const imageUrl = image.startsWith('http') ? image : new URL(image, SITE_URL).toString()
+  const imageUrl = image.startsWith('http')
+    ? image
+    : new URL(image, SITE_URL).toString()
 
   return {
     openGraph: {
@@ -41,4 +43,25 @@ export function createSocialMetadata({
       images: [imageUrl],
     },
   }
+}
+
+export const shareTitles = new Map(
+  Object.entries({
+    home: 'Graphic design in Lagos',
+    work: 'Selected work',
+    blog: 'Insights',
+    about: 'Taiwo Olumide',
+    card: 'Taiwo Olumide',
+    services: 'Design services',
+    contact: 'Start a project',
+    'case-studies': 'Case studies',
+  }),
+)
+export function pagePreview(section: string, description: string) {
+  return createSocialMetadata({
+    title: shareTitles.get(section) + ' · Nicopixel',
+    description,
+    path: '/' + section,
+    image: '/share/' + section,
+  })
 }

@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     title: 'Nicopixel — Graphic Designer Lagos',
     description: 'Lagos-based graphic designer. Brand identity, events design, and print collateral.',
     images: [{
-      url: '/og-image.png',
+      url: '/share/home',
       width: 1200, height: 630,
       alt: 'Nicopixel — Graphic Designer Lagos',
     }],
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Nicopixel — Graphic Designer Lagos',
     description: 'Lagos-based graphic designer. Brand identity, events design, and print collateral.',
-    images: ['/og-image.png'],
+    images: ['/share/home'],
   },
   robots: {
     index: true, follow: true,
@@ -108,6 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         url: BASE_URL,
         description: 'Graphic design studio specialising in brand identity, events design, and print collateral.',
         areaServed: ['Lagos', 'Nigeria'],
+        hasOfferCatalog: {'@type':'OfferCatalog',name:'Graphic design services',itemListElement:['Brand identity and logo design','Event graphics and invitations','Print and packaging design'].map(name=>({'@type':'Offer',itemOffered:{'@type':'Service',name,url:BASE_URL+'/services',provider:{'@id':BASE_URL+'/#business'}}}))},
         address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
         founder: { '@id': `${BASE_URL}/#founder` },
         sameAs,

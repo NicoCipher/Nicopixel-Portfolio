@@ -7,10 +7,12 @@ import { safeJsonLd } from '@/lib/safeJsonLd'
 import { ServiceDeck, type Plate } from './ServiceDeck'
 import './services.css'
 
+import {pagePreview} from '@/lib/seo'
 export const metadata: Metadata = {
-  title: 'Services',
+  ...pagePreview('services','Logo design, visual identities, event graphics and print design in Lagos, Nigeria. Explore work, timelines and deliverables from Nicopixel.'),
+  title: 'Graphic Design Services in Lagos, Nigeria',
   description:
-    'Brand identity, events design, and print collateral. Explore the work, deliverables and process behind each service.',
+    'Logo design, visual identities, event graphics and print design in Lagos, Nigeria. Explore work, timelines and deliverables from Nicopixel.',
   alternates: { canonical: 'https://nicopixel.vercel.app/services' },
 }
 

@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { Cover, Byline, type Post } from './Cover'
 import type { Metadata } from 'next'
 
+import {pagePreview} from '@/lib/seo'
 export const metadata: Metadata = {
+  ...pagePreview('blog','Thoughts on branding, design, and building a visual identity that works — from a Lagos-based graphic designer.'),
   title: 'Insights',
   description:
     'Thoughts on branding, design, and building a visual identity that works — from a Lagos-based graphic designer.',

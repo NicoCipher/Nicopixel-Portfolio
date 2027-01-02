@@ -2,9 +2,12 @@ import Image, { type ImageProps } from 'next/image'
 
 const artwork: Record<
   string,
-  { widths: number[]; width: number; height: number }
+  { palette?: string[]; widths: number[]; width: number; height: number }
 > = JSON.parse(process.env.NEXT_PUBLIC_ARTWORK || '{}')
 
+export function paletteFor(src: string) {
+  return artwork[src]?.palette || []
+}
 export function artworkSources(src: string) {
   const entry = artwork[src]
   if (!entry?.widths) return { src }

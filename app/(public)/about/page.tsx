@@ -7,7 +7,9 @@ import { AnimatedStat } from '@/components/ui/AnimatedStat'
 
 import type { Metadata } from 'next'
 
+import {pagePreview} from '@/lib/seo'
 export const metadata: Metadata = {
+  ...pagePreview('about','Meet Taiwo Olumide, the graphic designer behind Nicopixel — a Lagos-based studio building brand identity, events design, and print collateral.'),
   title: 'About',
   description:
     'Meet Taiwo Olumide, the graphic designer behind Nicopixel — a Lagos-based studio building brand identity, events design, and print collateral.',
@@ -219,15 +221,15 @@ export default async function AboutPage() {
                             year <= Number(years[1] || new Date().getFullYear())
                           )
                         })
-                        .slice(0, 3)
+                        .slice(0, 9)
                         .map((p) => (
                           <Link key={p.slug} href={'/work/' + p.slug}>
                             <Image
                               alt={p.title}
                               src={p.cover_image}
                               fill
-                              sizes="(max-width:760px) 28vw, 14vw"
-                            />
+                              sizes="(max-width:760px) 42vw, 16vw"
+                            /><span>{p.title}</span>
                           </Link>
                         ))}
                     </div>

@@ -4,7 +4,9 @@ import type { Metadata } from 'next'
 import { Spread, type Study } from './Spread'
 import './studies.css'
 
+import {pagePreview} from '@/lib/seo'
 export const metadata: Metadata = {
+  ...pagePreview('case-studies','Explore the briefs, design decisions and results behind Nicopixel’s identity, event and print projects.'),
   title: 'Case Studies',
   description:
     'Explore the briefs, design decisions and results behind Nicopixel’s identity, event and print projects.',

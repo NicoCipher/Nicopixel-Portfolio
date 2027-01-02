@@ -93,7 +93,27 @@ export function Footer({
             </>
           )}
         </div>
-        <div className="finale-art" aria-hidden="true">
+        <div
+          className="finale-art"
+          aria-hidden="true"
+          onPointerMove={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty(
+              '--sun-x',
+              ((e.clientX - rect.left) / rect.width - 0.5) * 45 + '%',
+            )
+          }}
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            e.currentTarget.style.setProperty(
+              '--sun-x',
+              ((e.clientX - rect.left) / rect.width - 0.5) * 45 + '%',
+            )
+          }}
+          onPointerLeave={(e) =>
+            e.currentTarget.style.removeProperty('--sun-x')
+          }
+        >
           <div className="finale-sun" />
           <svg
             viewBox="0 0 1200 220"
@@ -136,6 +156,7 @@ export function Footer({
             <Link href="/case-studies">Case studies</Link>
             <Link href="/blog">Insights</Link>
             <Link href="/contact">Contact</Link>
+            <Link href="/card">Contact card ↗</Link>
           </nav>
           {socials.length > 0 && (
             <div className="finale-socials">

@@ -4,6 +4,7 @@ import Image from '@/components/ui/Artwork'
 import { useSearchParams } from 'next/navigation'
 import { BookingEmbed } from '@/components/sections/BookingEmbed'
 import './postcard.css'
+import { estimate, deliverables } from '@/lib/estimate'
 import { trackEvent } from '@/lib/analytics'
 
 const calendarQuery = '(min-width: 561px)'
@@ -23,10 +24,12 @@ function Calendar() {
 }
 
 type ContactProps = {
+  rates: Record<string, string>
   contactEmail: string
   location: string
   reference?: {
     title: string
+    slug: string
     category: string
     cover_image: string | null
   } | null
@@ -40,10 +43,15 @@ const EMPTY_FORM = {
   project_type: '',
   budget_range: '',
   timeline: '',
-  preferred_contact: '',
+  preferred_contact: 'Email',
 }
 
-function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
+function ContactPageInner({
+  rates,
+  contactEmail,
+  location,
+  reference,
+}: ContactProps) {
   const searchParams = useSearchParams()
   const call = searchParams.get('mode') === 'call'
   function switchMode(book: boolean) {
@@ -53,12 +61,9 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
     window.history.replaceState(null, '', url)
   }
   const category = reference?.category ?? searchParams.get('service')
-  const [details, setDetails] = useState(false)
-  const changeStep = (next: boolean) => {
-    setError('')
-    setDetails(next)
-    requestAnimationFrame(() => document.getElementById('post-step')?.focus())
-  }
+  const [chosen, choose] = useState<string[]>([])
+  const price = estimate(chosen, rates)
+  const selected = deliverables.filter(([key]) => chosen.includes(key))
   const type =
     category === 'brand'
       ? 'Brand identity'
@@ -76,6 +81,8 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
     project_type: type,
   })
   const [showReference, setShowReference] = useState(!!reference)
+  const source =
+    showReference && reference ? '/work/' + reference.slug : '/contact'
   const [status, setStatus] = useState<
     'idle' | 'sending' | 'success' | 'error'
   >('idle')
@@ -91,22 +98,23 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
   const trackFormStart = () => {
     if (hasStarted) return
     setHasStarted(true)
-    trackEvent('contact_form_started')
+    trackEvent('contact_form_started', source)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!details) {
-      if (!form.message.trim())
-        return setError('Tell me a little about your project.')
-      changeStep(true)
-      return
-    }
-    if (
-      !form.message.trim() ||
-      !form.name.trim() ||
-      form.message.trim().length + replyNote.length > 5000
-    ) {
+    if (status === 'sending') return
+    const brief = [
+      selected.length
+        ? 'Deliverables — ' + selected.map(([, label]) => label).join(', ')
+        : '',
+      price ? 'Indicative estimate — ' + price : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+    const message =
+      [form.message.trim(), brief].filter(Boolean).join('\n\n') + replyNote
+    if (!form.message.trim() || !form.name.trim() || message.length > 5000) {
       setError(
         'Add your name and a message that fits within the character limit.',
       )
@@ -120,7 +128,12 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          message: form.message.trim() + replyNote,
+          message,
+          project_type:
+            form.project_type ||
+            (new Set(selected.map((item) => item[2])).size > 1
+              ? 'Other'
+              : selected[0]?.[2] || ''),
         }),
       })
       const data = await res.json()
@@ -130,7 +143,7 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
         return
       }
       setStatus('success')
-      trackEvent('contact_form_submitted')
+      trackEvent('contact_form_submitted', source)
       setForm(EMPTY_FORM)
     } catch {
       setError('Network error. Please try again.')
@@ -151,8 +164,11 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
             talk<span>.</span>
           </h1>
           <p>
-            Tell me what you’re making. I’ll get back to you within 24 hours.
+            A few words about your idea are enough. I’ll reply within 24 hours.
           </p>
+          {rates.availability && (
+            <p className="np-availability">{rates.availability}</p>
+          )}
           <a href={'mailto:' + contactEmail}>{contactEmail} ↗</a>
         </header>
         <div className="post-paper">
@@ -226,7 +242,7 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
             </div>
           ) : (
             <form onSubmit={handleSubmit} onFocus={trackFormStart}>
-              {!details && reference && showReference && (
+              {reference && showReference && (
                 <div className="post-reference">
                   {reference.cover_image && (
                     <Image
@@ -274,211 +290,180 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
                 }}
                 aria-hidden="true"
               />
-              <div id="post-step" tabIndex={-1} className="post-step">
-                <span>
-                  {details
-                    ? '02 / 02 · Your details'
-                    : '01 / 02 · Your project'}
-                </span>
-                {details && (
-                  <button
-                    type="button"
-                    disabled={status === 'sending'}
-                    onClick={() => changeStep(false)}
-                  >
-                    ← Edit project
-                  </button>
-                )}
+              <div className="form-row">
+                <label className="form-group">
+                  <span className="form-label">Name</span>
+                  <input
+                    className="form-input"
+                    placeholder="Your name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                  />
+                </label>
+                <label className="form-group">
+                  <span className="form-label">Email</span>
+                  <input
+                    className="form-input"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(e) =>
+                      setForm({ ...form, email: e.target.value })
+                    }
+                    autoComplete="email"
+                    maxLength={254}
+                    required
+                  />
+                </label>
               </div>
-              {!details ? (
-                <div key="project" className="post-fields">
-                  {' '}
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="project-type">
-                        What do you need?
-                      </label>
-                      <select
-                        id="project-type"
-                        className="form-input"
-                        value={form.project_type}
-                        required
-                        onFocus={trackFormStart}
-                        onChange={(e) =>
-                          setForm({ ...form, project_type: e.target.value })
+              <label className="form-group">
+                <span className="form-label">Message</span>
+                <textarea
+                  className="form-input"
+                  required
+                  rows={3}
+                  maxLength={4600}
+                  value={form.message}
+                  placeholder={
+                    form.project_type && form.project_type !== 'Other'
+                      ? 'Tell me about your ' +
+                        form.project_type.toLowerCase() +
+                        ' project…'
+                      : 'What would you like to make?'
+                  }
+                  onChange={(e) =>
+                    setForm({ ...form, message: e.target.value })
+                  }
+                />
+              </label>
+              <details
+                className="np-brief"
+                onToggle={(e) => {
+                  if (e.currentTarget.open) trackEvent('brief_opened', source)
+                }}
+              >
+                <summary>
+                  {chosen.length
+                    ? chosen.length + ' selected · ' + (price || 'Edit brief')
+                    : 'Add project details'}{' '}
+                  <small>{!chosen.length && 'Optional'}</small>
+                </summary>
+                <div className="post-fields">
+                  <fieldset>
+                    <legend className="form-label">What do you need?</legend>
+                    {deliverables.map(([key, label]) => (
+                      <button
+                        type="button"
+                        key={key}
+                        aria-pressed={chosen.includes(key)}
+                        onClick={() =>
+                          choose((prev) =>
+                            prev.includes(key)
+                              ? prev.filter((item) => item !== key)
+                              : [...prev, key],
+                          )
                         }
                       >
-                        <option value="">Choose a project type</option>
-                        <option>Brand identity</option>
-                        <option>Event design</option>
-                        <option>Print or packaging</option>
-                        <option>Website or digital</option>
-                        <option>Other</option>
-                      </select>
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="budget-range">
-                        Approximate budget
-                      </label>
+                        {label}
+                      </button>
+                    ))}
+                  </fieldset>
+                  {chosen.length > 0 && (
+                    <output aria-live="polite">
+                      {price ? (
+                        <>
+                          <strong>{price}</strong>Indicative design fee. I’ll
+                          confirm scope and timing before quoting.
+                        </>
+                      ) : (
+                        'I’ll send a tailored quote for these items.'
+                      )}
+                    </output>
+                  )}
+                  {(
+                    [
+                      [
+                        'project_type',
+                        'Project type',
+                        [
+                          'Brand identity',
+                          'Event design',
+                          'Print or packaging',
+                          'Website or digital',
+                          'Other',
+                        ],
+                      ],
+                      [
+                        'timeline',
+                        'Timeline',
+                        [
+                          'Within 2 weeks',
+                          'Within 1 month',
+                          '1–3 months',
+                          'Flexible',
+                        ],
+                      ],
+                      [
+                        'budget_range',
+                        'Budget',
+                        [
+                          'Under ₦100,000',
+                          '₦100,000–₦250,000',
+                          '₦250,000–₦500,000',
+                          '₦500,000+',
+                          'Not sure yet',
+                        ],
+                      ],
+                      [
+                        'preferred_contact',
+                        'Reply by',
+                        ['Email', 'WhatsApp', 'Phone call'],
+                      ],
+                    ] as const
+                  ).map(([key, label, options]) => (
+                    <label className="form-group" key={key}>
+                      <span className="form-label">{label}</span>
                       <select
-                        id="budget-range"
                         className="form-input"
-                        value={form.budget_range}
-                        required
-                        onChange={(e) => {
-                          setForm({ ...form, budget_range: e.target.value })
-                          if (e.target.value)
-                            trackEvent('budget_selected', '/contact')
-                        }}
+                        value={form[key]}
+                        onChange={(e) =>
+                          setForm({ ...form, [key]: e.target.value })
+                        }
                       >
-                        <option value="">Choose a range</option>
-                        <option>Under ₦100,000</option>
-                        <option>₦100,000–₦250,000</option>
-                        <option>₦250,000–₦500,000</option>
-                        <option>₦500,000+</option>
-                        <option>Not sure yet</option>
+                        {key !== 'preferred_contact' && (
+                          <option value="">Decide later</option>
+                        )}
+                        {options.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
                       </select>
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="project-timeline">
-                      When do you need it?
                     </label>
-                    <select
-                      id="project-timeline"
-                      className="form-input"
-                      value={form.timeline}
-                      required
-                      onChange={(e) =>
-                        setForm({ ...form, timeline: e.target.value })
-                      }
-                    >
-                      <option value="">Choose a timeline</option>
-                      <option>Within 2 weeks</option>
-                      <option>Within 1 month</option>
-                      <option>1–3 months</option>
-                      <option>Flexible</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="contact-subject">
-                      Subject (optional)
-                    </label>
-                    <input
-                      id="contact-subject"
-                      className="form-input"
-                      placeholder="A short project title"
-                      value={form.subject}
-                      maxLength={150}
-                      onChange={(e) =>
-                        setForm({ ...form, subject: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="contact-message">
-                      Message
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      className="form-input form-textarea"
-                      rows={3}
-                      placeholder="What’s the idea, and who’s it for?"
-                      maxLength={5000 - replyNote.length}
-                      value={form.message}
-                      onChange={(e) =>
-                        setForm({ ...form, message: e.target.value })
-                      }
-                      required
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div key="details" className="post-fields">
-                  {' '}
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="contact-name">
-                        Name
-                      </label>
-                      <input
-                        id="contact-name"
-                        className="form-input"
-                        placeholder="Your name"
-                        value={form.name}
-                        maxLength={100}
-                        autoComplete="name"
-                        onFocus={trackFormStart}
-                        onChange={(e) =>
-                          setForm({ ...form, name: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="contact-email">
-                        Email
-                      </label>
-                      <input
-                        id="contact-email"
-                        className="form-input"
-                        type="email"
-                        placeholder="your@email.com"
-                        value={form.email}
-                        maxLength={150}
-                        autoComplete="email"
-                        onChange={(e) =>
-                          setForm({ ...form, email: e.target.value })
-                        }
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="preferred-contact">
-                      Preferred reply
-                    </label>
-                    <select
-                      id="preferred-contact"
-                      className="form-input"
-                      value={form.preferred_contact}
-                      required
-                      onChange={(e) => {
-                        setForm({ ...form, preferred_contact: e.target.value })
-                        if (e.target.value)
-                          trackEvent('contact_method_selected', '/contact')
-                      }}
-                    >
-                      <option value="">Choose a method</option>
-                      <option>Email</option>
-                      <option>WhatsApp</option>
-                      <option>Phone call</option>
-                    </select>
-                  </div>
+                  ))}
                   {needsPhone && (
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="contact-number">
-                        {form.preferred_contact === 'WhatsApp'
-                          ? 'WhatsApp'
-                          : 'Phone'}{' '}
-                        number
-                      </label>
+                    <label className="form-group">
+                      <span className="form-label">Phone number</span>
                       <input
-                        id="contact-number"
-                        className="form-input"
                         type="tel"
+                        className="form-input"
                         autoComplete="tel"
+                        placeholder="Include country code"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
                         required
                         maxLength={35}
                         pattern=".*[0-9].*"
-                        placeholder="Include your country code"
+                        onInvalid={(e) => {
+                          const details = e.currentTarget.closest('details')
+                          if (details) details.open = true
+                        }}
+                        onChange={(e) => setPhone(e.target.value)}
                       />
-                    </div>
+                    </label>
                   )}
                 </div>
-              )}
+              </details>
               {error && (
                 <p
                   role="alert"
@@ -493,11 +478,7 @@ function ContactPageInner({ contactEmail, location, reference }: ContactProps) {
                 disabled={status === 'sending'}
                 className="form-submit"
               >
-                {!details
-                  ? 'Continue →'
-                  : status === 'sending'
-                    ? 'Sending...'
-                    : 'Send message ↗'}
+                {status === 'sending' ? 'Sending…' : 'Send message ↗'}
               </button>
             </form>
           )}

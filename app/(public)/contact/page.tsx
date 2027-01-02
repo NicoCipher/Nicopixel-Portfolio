@@ -1,3 +1,4 @@
+import { rateKeys } from '@/lib/estimate'
 import { createPublicClient } from '@/lib/supabase/static'
 import type { Metadata } from 'next'
 import { ContactPageClient } from '@/components/sections/ContactPageClient'
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
     title: 'Start a Graphic Design Project | Nicopixel',
     description: socialDescription,
     path: '/contact',
+    image: '/share/contact',
   }),
 }
 
@@ -41,7 +43,7 @@ export default async function ContactPage({
   const { data } = await createPublicClient()
     .from('site_settings')
     .select('key,value')
-    .in('key', ['email', 'contact_location'])
+    .in('key', ['email', 'contact_location', 'availability', ...rateKeys])
   const settings = Object.fromEntries(
     (data || []).map((row) => [row.key, row.value]),
   )
@@ -49,6 +51,7 @@ export default async function ContactPage({
     <ContactPageClient
       key={reference?.slug ?? 'direct'}
       reference={reference}
+      rates={settings}
       contactEmail={settings.email || 'nicocipherr@gmail.com'}
       location={settings.contact_location || 'Lagos, Nigeria'}
     />

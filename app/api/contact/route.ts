@@ -72,12 +72,12 @@ export async function POST(req: NextRequest) {
   const qualificationValues = [projectType, budgetRange, timeline, preferredContact]
   if (
     qualificationValues.some(value => value.length > MAX_QUALIFICATION_LEN) ||
-    !PROJECT_TYPES.includes(projectType) ||
-    !BUDGET_RANGES.includes(budgetRange) ||
-    !TIMELINES.includes(timeline) ||
-    !CONTACT_METHODS.includes(preferredContact)
+    (projectType && !PROJECT_TYPES.includes(projectType)) ||
+    (budgetRange && !BUDGET_RANGES.includes(budgetRange)) ||
+    (timeline && !TIMELINES.includes(timeline)) ||
+    (preferredContact && !CONTACT_METHODS.includes(preferredContact))
   ) {
-    return NextResponse.json({ error: 'Please complete the project details.' }, { status: 400 })
+    return NextResponse.json({ error: 'Please check your optional project details.' }, { status: 400 })
   }
 
   const supabase = await createAdminClient()
@@ -122,10 +122,10 @@ export async function POST(req: NextRequest) {
     const safeEmail = escapeHtml(email)
     const safeSubject = subject ? escapeHtml(subject) : ''
     const safeMessage = escapeHtml(message)
-    const safeProjectType = escapeHtml(projectType)
-    const safeBudgetRange = escapeHtml(budgetRange)
-    const safeTimeline = escapeHtml(timeline)
-    const safePreferredContact = escapeHtml(preferredContact)
+    const safeProjectType = escapeHtml(projectType || 'Not specified')
+    const safeBudgetRange = escapeHtml(budgetRange || 'Not specified')
+    const safeTimeline = escapeHtml(timeline || 'Not specified')
+    const safePreferredContact = escapeHtml(preferredContact || 'Not specified')
 
     // Instantiate Resend at request time. This keeps local/build-time
     // validation independent of secrets while production still fails closed

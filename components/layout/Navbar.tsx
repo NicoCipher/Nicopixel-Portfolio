@@ -1,4 +1,5 @@
 'use client'
+import { PixelMark } from '@/components/ui/PixelMark'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -101,8 +102,10 @@ export function Navbar({
             href="/"
             onClick={close}
             aria-label="Nicopixel home"
-            className="np-signature"
-          />
+            className="menu-mark"
+          >
+            <PixelMark />
+          </Link>
           <ThemeToggle />
           <button aria-label="Close menu" onClick={close}>
             ×

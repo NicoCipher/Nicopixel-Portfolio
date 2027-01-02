@@ -1,6 +1,7 @@
 import './identity.css'
 import './daylight.css'
 import './mobile.css'
+import './extras.css'
 import { preload } from 'react-dom'
 import { FinishingTouches } from '@/components/layout/FinishingTouches'
 import { Navbar } from '@/components/layout/Navbar'

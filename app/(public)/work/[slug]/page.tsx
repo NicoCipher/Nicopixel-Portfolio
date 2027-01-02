@@ -1,13 +1,36 @@
+import { cache } from 'react'
 import { createPublicClient } from '@/lib/supabase/static'
 import { notFound } from 'next/navigation'
 import Image from '@/components/ui/Artwork'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ProjectPalette } from '@/components/sections/ProjectPalette'
 import { ProjectGallery } from '@/components/sections/ProjectGallery'
 import './edition.css'
 import { safeJsonLd } from '@/lib/safeJsonLd'
 
 const BASE_URL = 'https://nicopixel.vercel.app'
+
+// Build the published catalogue ahead of time. New slugs still render on demand.
+export const revalidate = 300
+export async function generateStaticParams() {
+  const { data } = await createPublicClient()
+    .from('projects')
+    .select('slug')
+    .eq('published', true)
+  return data || []
+}
+
+const loadProject = cache(async (slug: string) => {
+  const { data, error } = await createPublicClient()
+    .from('projects')
+    .select('*')
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle()
+  if (error) throw error
+  return data
+})
 
 export async function generateMetadata({
   params,
@@ -15,16 +38,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const supabase = createPublicClient()
-  const { data: project } = await supabase
-    .from('projects')
-    .select(
-      'title, description, cover_image, seo_title, seo_description, category, is_case_study, client_name, results',
-    )
-    .eq('slug', slug)
-    .eq('published', true)
-    .single()
-
+  const project = await loadProject(slug)
   if (!project) return { title: 'Project Not Found' }
 
   const title = project.seo_title || project.title
@@ -42,13 +56,18 @@ export async function generateMetadata({
       url: `${BASE_URL}/work/${slug}`,
       images: [
         {
-          url: project.cover_image || `${BASE_URL}/og-image.png`,
+          url: `${BASE_URL}/share/work/${slug}`,
           width: 1200,
           height: 630,
         },
       ],
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [`${BASE_URL}/share/work/${slug}`],
+    },
     alternates: { canonical: `${BASE_URL}/work/${slug}` },
   }
 }
@@ -61,13 +80,7 @@ export default async function ProjectPage({
   const { slug } = await params
   const supabase = createPublicClient()
 
-  const { data: project } = await supabase
-    .from('projects')
-    .select('*')
-    .eq('slug', slug)
-    .eq('published', true)
-    .single()
-
+  const project = await loadProject(slug)
   if (!project) notFound()
 
   // Match Work even when several projects have the same sort order.
@@ -147,7 +160,7 @@ export default async function ProjectPage({
   const gallery: string[] = (project.images || []).filter(Boolean)
   const images = Array.from(
     new Set<string>(
-      (edition === 'studio' || edition === 'parfum'
+      (edition !== 'botanical' && edition !== 'couture'
         ? [project.cover_image, ...gallery]
         : [...gallery, project.cover_image]
       ).filter(Boolean),
@@ -188,7 +201,7 @@ export default async function ProjectPage({
       />
       <ProjectGallery key={slug} images={images} title={title}>
         <header>
-          {edition === 'studio' && images[0] && (
+          {edition === 'studio' && slug !== 'enitan-footwears' && images[0] && (
             <div className="edition-wash" aria-hidden="true">
               <Image src={images[0]} alt="" fill sizes="240px" />
             </div>
@@ -300,6 +313,7 @@ export default async function ProjectPage({
           )}
         </header>
       </ProjectGallery>
+      <ProjectPalette key={slug} images={images} />
       {(project.description || notes.length > 0) && (
         <section className="edition-notes">
           {lead && <p>{lead}</p>}

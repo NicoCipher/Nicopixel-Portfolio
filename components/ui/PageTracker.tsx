@@ -1,4 +1,5 @@
 'use client'
+import {trackEvent} from '@/lib/analytics'
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
@@ -36,7 +37,11 @@ export function PageTracker() {
     }
 
     const t = setTimeout(track, 2000)
-    return () => clearTimeout(t)
+    function enquiry(event:MouseEvent) {
+      if(event.target instanceof Element && event.target.closest('.edition-brief a'))trackEvent('project_enquiry',pathname)
+    }
+    document.addEventListener('click',enquiry)
+    return () => {clearTimeout(t);document.removeEventListener('click',enquiry)}
   }, [pathname])
 
   return null

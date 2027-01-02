@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import { existsSync, readFileSync } from 'node:fs'
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { '/share/**': ['./public/brand/logo-black.svg'] },
   env: {
     NEXT_PUBLIC_ARTWORK: existsSync('.artwork.json') ? readFileSync('.artwork.json', 'utf8') : '{}',
   },

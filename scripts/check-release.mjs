@@ -9,6 +9,7 @@ const pages = new Set([
   '/case-studies',
   '/about',
   '/contact',
+  '/card',
   '/admin/login',
 ])
 const assets = new Set()
@@ -25,6 +26,20 @@ for (const path of pages) {
     assert.match(html, /class="np-strip"/)
     assert.doesNotMatch(html, /Pause ticker|Pause testimonials|voice-progress/)
   }
+  if (path.startsWith('/work/')) {
+    assert.doesNotMatch(html, /project-lab|pg-overlay|Toggle fullscreen|Scale study|Reveal left artwork|<button[^>]*class="proof"/, path)
+    if (path === '/work/showskillz' || path === '/work/enitan-footwears') {
+      assert.match(html, /class="project-palette"/, path)
+      assert.match(html, /aria-label="Copy #[a-f0-9]{6}"/i, path)
+      assert.doesNotMatch(html, /class="edition-wash"/, path)
+    }
+  }
+  if (path === '/contact') {
+    assert.match(html, /Add project details/)
+    assert.equal((html.match(/\srequired(?:=| |>)/g) || []).length, 3)
+  }
+  if (path === '/card')
+    assert.match(html, /download="Taiwo-Olumide-Nicopixel.vcf"/)
   if (path === '/work') assert.match(html, /Filter projects/)
   for (const [, href] of html.matchAll(
     /href="(\/(?:work|blog)\/[a-z0-9-]+)"/gi,

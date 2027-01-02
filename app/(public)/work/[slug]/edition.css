@@ -103,7 +103,7 @@
   border: 0;
   background: none;
   padding: 0;
-  cursor: zoom-in;
+  margin: 0;
   scroll-margin-top: calc(var(--dock) + 12px);
 }
 .proof img {
@@ -148,22 +148,6 @@
 
 .proof:nth-child(2) {
   grid-column: span 7;
-}
-.proof span {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  border-radius: 50%;
-  background: var(--ground);
-  color: var(--ink);
-  width: 42px;
-  font:
-    24px/42px NPBody,
-    sans-serif;
-  transition: transform 0.3s;
-}
-.proof:hover span {
-  transform: scale(1.14);
 }
 .edition[data-edition='couture'] {
   background:
@@ -226,8 +210,8 @@
   grid-column: 7 / span 6;
 }
 .public-site [data-edition='record'] h1 {
-  font-size: 8vw;
-  transform: skew(-6deg);
+  font-size: 7.15vw;
+  transform: skew(-4deg);
 }
 .wave {
   display: flex;
@@ -239,36 +223,6 @@
 .wave i {
   flex: 1;
   background: var(--tone);
-}
-[data-edition='record'] .proof:nth-child(2) {
-  width: 79%;
-  isolation: isolate;
-  margin: 2vw 0;
-  box-shadow: 0 2vw 4vw #0008;
-}
-[data-edition='record'] .proof:nth-child(2):before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 2%;
-  height: 96%;
-  aspect-ratio: 1;
-  right: -26%;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(#ffffff12 0 1px, transparent 1px 4px),
-    conic-gradient(
-      #020403,
-      #39453f,
-      #020403 23%,
-      #0e1716 45%,
-      #41514b 56%,
-      #050606 76%,
-      #020403
-    );
-}
-[data-edition='record'] .proof:nth-child(3):last-child {
-  grid-column: 3 / span 8;
 }
 .edition-notes,
 .edition-more {
@@ -359,8 +313,10 @@
   .proofs nav {
     display: none;
   }
-  .public-site .edition h1,
   .public-site [data-edition='record'] h1 {
+    font-size: 16vw;
+  }
+  .public-site .edition h1 {
     font-size: 17vw;
   }
   .public-site [data-edition='couture'] h1 {
@@ -377,16 +333,10 @@
   [data-edition='botanical'] .proof:nth-child(2) {
     width: 100%;
   }
-  [data-edition='record'] .proof:nth-child(2) {
-    align-self: flex-start;
-  }
   .wave {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 38%;
-    margin: 0;
+    height: 7vw;
     gap: 2px;
+    margin: 4vw 0 0;
   }
   .edition-more,
   .edition-notes dl div {
@@ -414,9 +364,6 @@
   .wave i {
     animation: beat 0.88s ease-in-out 4 alternate;
   }
-  [data-edition='record'] .proof:nth-child(2):before {
-    animation: unsleeve 1.35s ease-out;
-  }
   @keyframes stitch {
     from {
       stroke-dashoffset: 1;
@@ -425,11 +372,6 @@
   @keyframes beat {
     from {
       transform: scaleY(0.25);
-    }
-  }
-  @keyframes unsleeve {
-    from {
-      transform: translateX(-26%) rotate(-55deg);
     }
   }
 }
@@ -620,5 +562,63 @@
   }
   .sillage path:nth-child(3n + 1) {
     animation-delay: 0.3s;
+  }
+}
+
+/* Keep the logo and its applications on the same paper. */
+.edition[data-project='enitan-footwears'] .proof:nth-child(3):last-child {
+  grid-column: 3 / span 8;
+}
+.project-palette {
+  margin: 0 var(--pad);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  padding: clamp(24px, 3vw, 56px) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.project-palette [role='status'] {
+  display: block;
+  font: 14px NPBody;
+  margin-top: 6px;
+  user-select: text;
+}
+.palette-row {
+  display: flex;
+  width: min(64%, 800px);
+  gap: clamp(4px, 1vw, 14px);
+}
+.palette-row button {
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  font: clamp(10px, 1.1vw, 15px) NPMono;
+  text-transform: uppercase;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.palette-row i {
+  display: block;
+  height: clamp(44px, 4vw, 76px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+  margin-bottom: 9px;
+}
+.palette-row button:is(:hover, :focus-visible) i {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+@media (max-width: 760px) {
+  .project-palette {
+    display: block;
+  }
+  .palette-row {
+    width: 100%;
+    margin-top: 16px;
+  }
+  .palette-row button {
+    font-size: clamp(10px, 2.8vw, 14px);
   }
 }

@@ -82,13 +82,27 @@ async function getAnalytics() {
     const bucket = CONVERSION_EVENTS.has(name) ? conversionCounts : clickCounts
     bucket[name] = (bucket[name] || 0) + 1
   })
+  const rows=new Map<string,Record<string,number>>()
+  function count(path:string,key:string){
+    if(!/^\/work\/[^/?#]+$/.test(path))return
+    const row=rows.get(path)||{views:0,palette_copy:0,project_enquiry:0,contact_form_started:0,contact_form_submitted:0}
+    if(!Object.hasOwn(row,key))return
+    row[key]++
+    rows.set(path,row)
+  }
+  last30Data?.forEach(v=>count(v.path,'views'))
+  conversionData?.forEach(v=>{
+    const [event,query]=v.path.split('?')
+    count(new URLSearchParams(query).get('from')||'',event.slice('/_event/'.length))
+  })
+  const engagement=[...rows].sort((a,b)=>b[1].views-a[1].views)
   const totalConversions = Object.values(conversionCounts).reduce((a, b) => a + b, 0)
 
-  return { totalViews, todayViews, weekViews, monthViews, uniqueVisitors, devices, topPages, daily, topReferrers, conversionCounts, totalConversions, clickCounts }
+  return { totalViews, todayViews, weekViews, monthViews, uniqueVisitors, devices, topPages, daily, topReferrers, conversionCounts, totalConversions, clickCounts, engagement }
 }
 
 export default async function AnalyticsPage() {
-  const { totalViews, todayViews, weekViews, monthViews, uniqueVisitors, devices, topPages, daily, topReferrers, conversionCounts, totalConversions, clickCounts } = await getAnalytics()
+  const { totalViews, todayViews, weekViews, monthViews, uniqueVisitors, devices, topPages, daily, topReferrers, conversionCounts, totalConversions, clickCounts, engagement } = await getAnalytics()
 
   const dailyEntries = Object.entries(daily)
   const maxDay = Math.max(...Object.values(daily), 1)
@@ -103,6 +117,13 @@ export default async function AnalyticsPage() {
         </div>
         <ClearAnalyticsButton />
       </div>
+      <section style={{overflowX:'auto',marginBottom:36}}>
+      <h2>Project activity · 30 days</h2>
+      <p>Enquiries attributed to the project attached to the form. Counts include repeat visits.</p>
+      <table style={{width:'100%',textAlign:'left',borderSpacing:'12px',fontSize:14}}>
+      <thead><tr>{['Project','Views','Colours copied','Enquiry clicks','Starts','Sent','Sent / starts'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{engagement.map(([path,row])=><tr key={path}><td>{path.slice(6)}</td><td>{row.views}</td><td>{row.palette_copy}</td><td>{row.project_enquiry}</td><td>{row.contact_form_started}</td><td>{row.contact_form_submitted}</td><td>{row.contact_form_started?Math.round(100*row.contact_form_submitted/row.contact_form_started)+'%':'—'}</td></tr>)}</tbody></table>
+      {!engagement.length&&<p>No project visits recorded yet.</p>}</section>
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10, marginBottom: 32 }}>

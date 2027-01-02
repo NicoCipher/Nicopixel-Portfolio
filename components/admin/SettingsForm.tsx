@@ -1,4 +1,5 @@
 'use client'
+import {deliverables} from '@/lib/estimate'
 import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -26,6 +27,7 @@ const FIELDS = [
   {
     section: 'Hero',
     fields: [
+      { key:'designer_note',label:'Designer note · leave blank to rotate daily',placeholder:'A note from my desk' },
       { key: 'hero_title', label: 'Hero Title', placeholder: 'Nicopixel' },
       { key: 'hero_subtitle', label: 'Hero Subtitle', placeholder: 'Graphic Designer · Lagos' },
     ]
@@ -33,6 +35,7 @@ const FIELDS = [
   {
     section: 'Contact',
     fields: [
+      { key:'availability',label:'Availability · leave blank to hide',placeholder:'Booking new projects for August' },
       { key: 'email', label: 'Email Address', placeholder: 'nicopixelll@gmail.com' },
     ]
   },
@@ -82,10 +85,14 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
   const [saved, setSaved] = useState(false)
 
   const handleSave = async () => {
+    for(const [key,label] of deliverables){
+      const low=values['rate_'+key+'_min'],high=values['rate_'+key+'_max']
+      if((low||high)&&!(Number.isSafeInteger(+low)&&+low>0&&Number.isSafeInteger(+high)&&+high>=+low)){alert('Check the minimum and maximum fees for '+label);return}
+    }
     setSaving(true)
     const supabase = createClient()
 
-    await Promise.all(
+    const results=await Promise.all(
       Object.entries(values).map(([key, value]) =>
         supabase.from('site_settings')
           .upsert({ key, value }, { onConflict: 'key' })
@@ -93,6 +100,7 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
     )
 
     setSaving(false)
+    if(results.some(r=>r.error)){alert('Some settings could not be saved. Please retry.');return}
     await refreshPublication()
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
@@ -140,6 +148,9 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
           </div>
         </div>
       </div>
+      <section><h2 style={sectionTitle}>Project estimates · NGN</h2>
+      <p style={{fontSize:14,marginBottom:16}}>Set a minimum and maximum design fee per deliverable. Leave both blank for a custom quote. Only fully priced selections show a total.</p>
+      {deliverables.map(([key,label])=><div key={key} style={{display:'grid',gridTemplateColumns:'1.3fr 1fr 1fr',gap:8,alignItems:'center',marginBlock:9}}><span>{label}</span>{['min','max'].map(side=>{const id='rate_'+key+'_'+side;return <input key={side} type="number" aria-label={label+' '+side} min="1" placeholder={side} style={{...inputStyle,minWidth:0,padding:10}} value={values[id]||''} onChange={e=>setValues({...values,[id]:e.target.value})}/>})}</div>)}</section>
       {FIELDS.map(section => (
         <div key={section.section}>
           <p style={sectionTitle}>{section.section}</p>

@@ -392,10 +392,6 @@
   .public-site .proof img:not([width]) {
     aspect-ratio: auto 1;
   }
-  .public-site .edition .proof span {
-    width: 44px;
-    height: 44px;
-  }
   .public-site .np-dock .np-home,
   .public-site .np-dock .np-hire {
     min-height: 44px;

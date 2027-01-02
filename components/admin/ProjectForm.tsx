@@ -1,4 +1,5 @@
 'use client'
+import { optimiseImage } from './optimiseImage'
 import {EditorialPreview} from './EditorialPreview'
 import {Visibility} from './Publication'
 import {refreshPublication} from './refresh'
@@ -54,6 +55,7 @@ export function ProjectForm({ project }: { project?: Project }) {
 
   const uploadImage = async (file: File): Promise<string | null> => {
     const supabase = createClient()
+    file = await optimiseImage(file)
     const ext = file.name.split('.').pop()
     const path = `projects/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
     const { error } = await supabase.storage.from('nicopixel').upload(path, file, { upsert: true })

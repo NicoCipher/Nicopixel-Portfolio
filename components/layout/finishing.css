@@ -52,8 +52,7 @@
       .w-art,
       .edition-sheet a > div,
       .svc-sheet.sheet-0,
-      .hang-frame,
-      .proof
+      .hang-frame
     ) {
     cursor:
       url('/brand/pixel-pointer.svg') 2 2,
@@ -74,7 +73,6 @@
         .w-art,
         .hang-grid .hang-frame,
         .hang-show .hang-frame:first-child,
-        .proof,
         .edition-sheet a > div
       )
       > img {

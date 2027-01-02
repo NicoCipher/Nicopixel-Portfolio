@@ -1,4 +1,5 @@
 'use client'
+import {optimiseImage} from './optimiseImage'
 import {refreshPublication} from './refresh'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
@@ -31,6 +32,7 @@ export function AboutForm({ about }: { about?: AboutContent | null }) {
 
   const uploadImage = async (file: File): Promise<string | null> => {
     const supabase = createClient()
+    file = await optimiseImage(file)
     const ext = file.name.split('.').pop()
     const path = `about/profile-${Date.now()}.${ext}`
     const { error } = await supabase.storage.from('nicopixel').upload(path, file, { upsert: true })

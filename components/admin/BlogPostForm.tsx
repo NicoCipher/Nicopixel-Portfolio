@@ -1,4 +1,5 @@
 'use client'
+import {optimiseImage} from './optimiseImage'
 import {EditorialPreview} from './EditorialPreview'
 import {Visibility} from './Publication'
 import {refreshPublication} from './refresh'
@@ -62,6 +63,7 @@ export function BlogPostForm({ post }: { post?: BlogPost }) {
   const uploadCover = async (file: File) => {
     setUploading(true)
     const supabase = createClient()
+    file = await optimiseImage(file)
     const ext = file.name.split('.').pop()
     const path = `blog/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
     const { error: upErr } = await supabase.storage.from('nicopixel').upload(path, file, { upsert: true })

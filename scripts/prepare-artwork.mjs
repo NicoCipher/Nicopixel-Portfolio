@@ -38,7 +38,33 @@ async function prepare(url) {
       .webp({ quality: w < 828 ? 80 : 87 })
       .toFile(output + '/' + file + '-' + w + '.webp')
   }
+  const samples = await image
+    .clone()
+    .resize(56, 56, { fit: 'inside' })
+    .removeAlpha()
+    .toColourspace('srgb')
+    .raw()
+    .toBuffer()
+  const bins = new Map()
+  for (let i = 0; i < samples.length; i += 3) {
+    const rgb = [samples[i], samples[i + 1], samples[i + 2]]
+    const key = rgb.map((v) => v >> 5).join()
+    const bin = bins.get(key) || { count: 0, rgb }
+    bin.count++
+    bins.set(key, bin)
+  }
+  const tones = []
+  for (const { rgb } of [...bins.values()].sort((a, b) => b.count - a.count)) {
+    if (
+      tones.every(
+        (other) => Math.hypot(...rgb.map((v, i) => v - other[i])) > 60,
+      )
+    )
+      tones.push(rgb)
+    if (tones.length === 5) break
+  }
   manifest[url] = {
+    palette: tones.map((rgb) => '#' + Buffer.from(rgb).toString('hex')),
     widths: [...new Set(widths)],
     width: meta.autoOrient.width,
     height: meta.autoOrient.height,

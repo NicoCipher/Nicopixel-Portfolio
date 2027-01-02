@@ -2,6 +2,7 @@
 import { useSwipe } from '@/components/ui/useSwipe'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from '@/components/ui/Artwork'
 import type { ImageProps } from 'next/image'
@@ -193,6 +194,7 @@ function subscribeFilters(update: () => void) {
   }
 }
 export function WorkGallery({ projects }: { projects: Piece[] }) {
+  const router = useRouter()
   const query = useSyncExternalStore(
     subscribeFilters,
     () => location.search,
@@ -241,6 +243,20 @@ export function WorkGallery({ projects }: { projects: Piece[] }) {
           W<Aperture />
           RK
         </h1>
+        {entries.length > 1 && (
+          <button
+            className="random-work"
+            onClick={() =>
+              router.push(
+                '/work/' +
+                  entries[Math.floor(Math.random() * entries.length)].project
+                    .slug,
+              )
+            }
+          >
+            Shuffle ↝
+          </button>
+        )}
       </header>
       <div className="hang-options">
         <div className="hang-tools">

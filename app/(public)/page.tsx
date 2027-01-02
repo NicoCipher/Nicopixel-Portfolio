@@ -82,6 +82,17 @@ export default async function HomePage() {
         samples={samples ?? []}
       />
 
+      <aside className="designer-note">
+        <small>From my desk</small>
+        <p>
+          {s.designer_note ||
+            [
+              'A mark has to hold its own on a swing tag and a billboard.',
+              'Strip a logo back to one colour. Every line has to earn its place.',
+              'Paper is part of the palette. The same ink changes on a different stock.',
+            ][Math.floor(new Date().getTime() / 86400000) % 3]}
+        </p>
+      </aside>
       <StudioStory
         samples={samples ?? []}
         title={s.why_title || 'Design that works'}
