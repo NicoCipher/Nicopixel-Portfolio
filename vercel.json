@@ -6,5 +6,10 @@
         { "key": "X-Robots-Tag", "value": "index, follow" }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "fix/js-yaml-security": false
+    }
+  }
 }
